@@ -1,0 +1,436 @@
+<!doctype html><html lang="ja"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ij50htJ+FA6FERhmwafNivfjUqDTXONPXqsa8c4Gfno='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>腎機能別の薬剤用量チェック｜医療ツール集</title><style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f7f7f2;font:15px/1.78 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:#203b37;overflow-wrap:anywhere}main{max-width:900px;margin:auto;padding:20px clamp(15px,4vw,36px) 48px}nav,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{font-size:13px;color:#3b655d;border-bottom:1px solid #c7d6cc;padding:0 0 14px}nav a{font-weight:bold;text-decoration:none}a{color:#006359;text-underline-offset:3px}h1{font:600 clamp(24px,4.5vw,34px)/1.55 "Hiragino Mincho ProN","Yu Mincho",serif;margin:21px 0 4px}h2{font-size:19px;margin:0 0 10px}p{margin:6px 0}small,.sub,footer{font-size:13px;color:#49675f}.notice{background:#fcf0de;color:#754319;padding:12px 16px;border-left:3px solid #be7133;border-radius:5px;margin:17px 0;font-size:14px}section,.card{margin:15px 0;padding:clamp(15px,3vw,24px);border:1px solid #dce4dd;border-radius:13px;background:#fff}label{display:block;font-size:14px;font-weight:550}input,select,textarea,button{font:inherit;color:inherit;border:1px solid #b6cdc4;border-radius:8px;padding:9px 12px;background:#fff;max-width:100%;min-height:44px}textarea,select,input:not([type=checkbox],[type=radio]){width:100%;display:block;margin-top:4px;font-size:16px}textarea{resize:vertical;font-weight:400}input:is([type=checkbox],[type=radio]){min-height:0;width:18px;height:18px;accent-color:#086759;vertical-align:middle;margin-right:6px}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#e7f0ec}.primary,button[aria-pressed=true]{background:#086759;color:#fff;border-color:#086759}button:disabled{opacity:.52;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}.bar{justify-content:flex-start;margin:12px 0 8px}.bar button{flex:1;white-space:nowrap}pre{font-family:inherit;white-space:pre-wrap;word-break:break-word;margin:0;padding:16px 0;border-top:1px solid #e8efea}footer{border-top:1px solid #c7d6cc;margin-top:27px;padding-top:12px}:focus-visible{outline:3px solid #ce803c;outline-offset:3px}[hidden]{display:none!important}#status{color:#81401b;font-weight:500}dialog{max-width:min(420px,92vw);border:1px solid #c6d7cc;color:#193a34;border-radius:14px;padding:20px}dialog::backdrop{background:#17362f66}@media(max-width:610px){.grid{grid-template-columns:1fr}.bar button{padding:9px 8px;font-size:13px}body{font-size:14px}nav{font-size:12px}}@media print{body{background:white}nav,.notice,footer,.noprint,button,dialog{display:none!important}main{padding:0}section{border:none;padding:0}}
+
+main{max-width:930px}body{font-variant-numeric:tabular-nums}
+section{box-shadow:0 4px 16px #19392905}
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:15px 0 10px}
+label{min-width:0}input::placeholder{color:#657975}
+.step{display:inline-grid;place-items:center;font:600 14px/1 system-ui;width:28px;height:28px;background:#e4f1e8;color:#155f4d;border-radius:100%;margin-right:9px;vertical-align:2px}
+.row h2{margin:0}.row button{min-height:38px;padding:6px 12px}
+.gate{margin:15px 0 0;padding:12px;border-radius:9px;background:#f1f6f2;font-weight:500;display:flex;align-items:flex-start;gap:8px}
+.gate input{margin:3px 0;flex-shrink:0}.wide{margin-top:12px;width:100%;padding:11px}button.primary:hover{background:#004c42}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.metrics>div{border:1px solid #cfe1db;background:#f1f7f4;border-radius:10px;padding:12px 15px;display:grid;align-content:space-between}
+.metrics strong{line-height:1.55;font:600 clamp(21px,3.4vw,32px)/1.5 system-ui;color:#075246}
+.metrics span{font-size:14px;font-weight:600}#size{font-size:14px;margin:13px 0}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:#096151;font-weight:600}
+.refs{margin-top:22px;border-top:1px solid #cfddd3;padding-top:18px}.refs ul{padding-left:22px}
+p:empty,#assessment:empty{display:none}
+#methodArea,#ownBox{margin-top:15px}
+.reference,.info,.danger{border-left:4px solid;border-radius:7px;background:#eaf6ee;color:#184d42;margin:18px 0;padding:14px 18px}
+.reference{border-color:#187160}.careful,#edge{color:#774119}.careful{background:#fff6df;border-color:#bd7838}
+#edge{background:#fff5df;padding:8px 10px;font-size:14px}#headline{font-size:19px;font-weight:700}
+.danger,.blocked{color:#8a261e;background:#fff1ed;border-color:#b44737}.info{color:#254d64;background:#edf5fa}
+#rxerror,#status{color:#912e19;margin-top:8px}#guide,#needs,#note,.source{font-size:14px}#guide{margin:10px 0;color:#28675b}
+#ref,#resultTitle{scroll-margin-top:24px;outline:none}
+h3{font-size:17px;margin:14px 0 6px}
+.grid{margin:12px 0 5px}
+.printmessage{display:none}
+@media(max-width:750px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label:nth-child(3){grid-column:1/-1}.metrics{grid-template-columns:1fr}.metrics>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 12px}.metrics strong{grid-column:2;grid-row:1/3;max-width:145px}.metrics small{grid-column:1;grid-row:2}.grid{grid-template-columns:1fr}.row{gap:6px}.source{font-size:13px}h2{font-size:17px}h1{font-size:clamp(21px,5.7vw,28px)}.note,.danger,.reference{padding:12px}}
+@media print{main>*{display:none!important}main>.printmessage{display:block!important}}
+</style></head>
+<body><main><nav><a href="/">← 医療ツール集</a><span>入力内容の保存・送信なし</span></nav>
+<h1>腎機能別の薬剤用量チェック</h1><p class="sub">日本人のeGFRとCockcroft–Gault式の推算CCrを計算し、薬ごとの電子添文と処方内容を照合できます。</p>
+<div class="notice"><b>医療者向け・日本人成人の検算用</b><br>急性腎障害や腎機能の変動、透析、妊娠、脱水、著しい筋肉量の偏り、長期臥床、切断・浮腫などがある場合は対象外です。氏名・患者番号は入力しないでください。</div>
+<section aria-labelledby="a">
+<div class="row"><h2 id="a"><span class="step">1</span>腎機能を計算</h2><button id="reset" type="button">全消去</button></div>
+<div class="fields">
+<label>性別（計算式）<select id="sex" autocomplete="off"><option value="">選択</option><option value="M">男性</option><option value="F">女性</option></select></label>
+<label>満年齢（歳）<input type="text" id="age" autocomplete="off" inputmode="numeric" placeholder="18〜100"></label>
+<label>血清Cr（mg/dL）<input id="cr" autocomplete="off" inputmode="decimal" placeholder="酵素法"></label>
+<label>実測体重（kg）<input id="weight" autocomplete="off" inputmode="decimal" placeholder="25〜180"></label>
+<label>身長（cm）<input id="height" autocomplete="off" inputmode="decimal" placeholder="120〜210"></label>
+</div>
+<p class="sub">標準化eGFRは性別・年齢・血清Crの3項目で計算できます。推算CCrには体重、個別化eGFRと薬剤の照合には体重・身長も必要です。</p>
+<details><summary>単位と入力範囲を確認</summary><p>半角で入力。血清Crは酵素法の0.20〜15.00 mg/dL（小数第2位まで）。µmol/Lは入力できません。体重・身長は小数第1位まで。年齢は整数です。Cr 0.40未満、標準化eGFR 180超または推算CCr 250超では薬剤照合を保留します。これらは画面上の制限です。</p></details>
+<label class="gate"><input id="eligible" type="checkbox" autocomplete="off">腎機能は安定しており、対象外の条件がないことと、検査値の測定法・単位を確認しました</label>
+<button class="primary wide" id="calc">腎機能を計算する</button>
+<p id="status" role="alert"></p>
+</section>
+<section id="values" hidden aria-labelledby="resultTitle">
+<div class="row"><h2 id="resultTitle" tabindex="-1">腎機能の推算値</h2><span id="summary" class="sub"></span></div>
+<div class="metrics">
+<div><span>標準化eGFR</span><strong id="egfr"></strong><small>mL/min/1.73 m²</small></div>
+<div><span>個別化eGFR</span><strong id="absolute"></strong><small>mL/min　補正解除</small></div>
+<div><span>推算CCr</span><strong id="ccr"></strong><small>mL/min　CG式</small></div>
+</div>
+<p id="size"></p>
+<p class="sub">推算CCrは実測体重と酵素法Crを用い、Crへの0.2加算はしていません。指標の相互置換はできません。判定には表示前の値を使います。</p>
+<p id="caution" hidden class="notice" role="status"></p>
+</section>
+<section aria-labelledby="b">
+<h2 id="b"><span class="step">2</span>薬剤ごとの基準を確認</h2>
+<label>製品と対象疾患<select id="drug" autocomplete="off"><option value="">薬剤を選択（7製品群）</option></select></label>
+<p class="sub" id="guide">薬剤を選ぶと対象疾患、使用する指標と電子添文を確認できます。</p>
+<div id="about" hidden>
+<p id="note"></p><p><a class="source" id="source" rel="noopener noreferrer" target="_blank">PMDA 電子添文</a></p>
+<div id="methodArea" hidden>
+<label>この薬のCCrをどのように確認しましたか？
+<select id="method" autocomplete="off"><option value="">未確認（照合しない）</option><option value="cg">酵素法の推算CCrをこの薬に使用できると確認済み</option><option value="own">薬剤に合わせて別途確認したCCrを入力</option></select></label>
+<p class="sub">開発時のCr測定法には違いがあります。採用できる指標が不明なら照合を保留してください。</p>
+<label id="ownBox" hidden>別途確認したCCr（mL/min）<input id="own" inputmode="decimal" autocomplete="off" placeholder="個別のCCrのみ"><small>eGFRや1.73 m²補正値は使用不可。画面の推算CCrと区分が異なる場合は照合を保留します。</small></label>
+</div>
+</div>
+<p id="needs" class="sub">先に腎機能を計算してください。</p>
+<div id="gate" hidden>
+<label class="gate"><input type="checkbox" id="verified" autocomplete="off">対象製剤・疾患、適用する腎機能指標、他の禁忌と併用薬を確認しました</label>
+<button class="primary wide" id="lookup">電子添文の該当区分を表示</button></div>
+<p id="rxerror" role="alert"></p>
+<div id="ref" hidden tabindex="-1">
+<div class="reference" id="refcard">
+<b id="medname"></b><p id="metric"></p><p id="range"></p>
+<p id="headline"></p><p id="instruction"></p><p id="edge" hidden></p>
+</div>
+<div id="rx" hidden>
+<h3>処方内容と照合する <small>任意</small></h3>
+<p class="sub" id="rxhint"></p>
+<div class="grid">
+<label><span id="amountLabel"></span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="mgで入力"></label>
+<label><span id="frequencyLabel"></span><select id="frequency" autocomplete="off"></select></label>
+<label class="full" id="phaseBox" hidden><span id="phaseLabel"></span><select id="phase" autocomplete="off"></select></label>
+</div>
+<button id="check" class="wide">入力した処方と照合</button>
+<div role="status" id="assessment"></div>
+</div>
+<p class="sub">腎機能による目安との比較です。適応、相互作用、服用期間、増減の経緯や処方の可否は、必ず原典と患者の状態に照らして医師・薬剤師が判断してください。</p>
+</div>
+</section>
+<div class="row"><button id="clearEnd">次の方へ・全消去</button><small>ページの移動・再読み込み・無操作15分で消去</small></div>
+<details class="refs"><summary>計算式・照合条件・参考資料</summary>
+<ul><li>日本人成人の標準化eGFR ＝ 194 × 血清Cr<sup>−1.094</sup> × 年齢<sup>−0.287</sup>。女性はさらに × 0.739。</li>
+<li>体表面積（Du Bois式、m²）＝ 0.007184 × 体重（kg）<sup>0.425</sup> × 身長（cm）<sup>0.725</sup>。個別化eGFR ＝ 標準化eGFR × 体表面積 ÷ 1.73。</li>
+<li>推算CCr（Cockcroft–Gault式、mL/min）＝（140 − 年齢）× 実測体重（kg）÷（72 × 血清Cr）。女性はさらに × 0.85。</li></ul>
+<p>実測体重を使用するため、本画面では薬剤の照合をBMI 18.5以上25未満の範囲に限定します。体格や筋肉量による推算誤差に注意し、必要時は実測やシスタチンC等による評価を検討してください。数値だけでCKDの診断はできません。</p>
+<p>メトグルコ・マリゼブは標準化eGFR、タリージェは酵素法による推算CCrを使用します。他の4製品群は、医療者が当該薬のCCrの評価方法を確認してから照合してください。指標・単位は製品ごとに異なります。</p>
+<p>日本腎臓学会『CKD診療ガイド2024』第1章・第12章（82〜84頁）、日本腎臓病薬物療法学会の<a href="https://www.jsnp.org/egfr/" target="_blank" rel="noopener noreferrer">腎機能評価</a>と<a href="https://jsnp.org/files/dosage_recommendations_39_202606.pdf" target="_blank" rel="noopener noreferrer">薬剤ごとの指標に関する資料</a>を参照。個々の用量はPMDAの電子添文で確認しました。</p>
+<p>参照日 2026年12月17日。製品別の確認版は各選択欄に表示します。常に<a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/" target="_blank" rel="noopener noreferrer">最新の電子添文</a>をご確認ください。</p></details>
+<div class="printmessage">この検算画面は投与指示や処方用の印刷には対応していません。</div>
+
+<footer><a href="/privacy/">旧版のブラウザ保存データの確認・削除</a>　｜　公開版 2026.12.17</footer>
+</main><script>'use strict';
+// Integer inputs for the linear formulas avoid a last-bit error at exact cutoffs.
+function readNumber(value,name,min,max,precision){
+ const clean=String(value).trim();
+ const format=precision===0?/^\d+$/:precision===1?/^\d+(?:\.\d)?$/:/^\d+(?:\.\d{1,2})?$/;
+ if(!format.test(clean)||clean.length>10||Number(clean)<min||Number(clean)>max)
+  throw Error(name+'は'+min+'〜'+max+'の半角数字（'+(precision?'小数第'+precision+'位まで':'整数')+'）で入力してください。');
+ return Number(clean);
+}
+function estimate(x){
+ if(!['M','F'].includes(x.sex))throw Error('計算に用いる性別を選択してください。');
+ const female=x.sex==='F',age=readNumber(x.age,'満年齢',18,100,0);
+ const cr=readNumber(x.cr,'血清Cr（mg/dL）',0.2,15,2);
+ const weight=x.weight===''?null:readNumber(x.weight,'実測体重（kg）',25,180,1);
+ const height=x.height===''?null:readNumber(x.height,'身長（cm）',120,210,1);
+ if(height!==null&&weight===null)throw Error('身長を使う場合は実測体重も入力してください。');
+ const w=Math.round(weight*10),h=Math.round(height*10);
+ const egfr=194*Math.pow(cr,-1.094)*Math.pow(age,-0.287)*(female?0.739:1);
+ const ccr=weight===null?null:(140-age)*w*(female?85:100)/(720*Math.round(cr*100));
+ const bsa=height===null?null:0.007184*Math.pow(weight,0.425)*Math.pow(height,0.725);
+ const absolute=bsa===null?null:egfr*bsa/1.73;
+ const bmi=height===null?null:w*100000/(h*h);
+ return {sex:x.sex,age,cr,height,weight,egfr,ccr,bsa,absolute,bmi};
+}
+const definitions={
+ met:{label:'メトグルコ錠（メトホルミン）',use:'2型糖尿病',unit:'標準化eGFR',thresholds:[30,45,60],
+  ref:'400093_3962002F2027_1_23#page=2',section:'2・6・7・9.2',edition:'2026年12月 第6版',
+  note:'成人の2型糖尿病のみ。配合剤は対象外。乳酸アシドーシスの既往、脱水のおそれ、低酸素、過度の飲酒、ヨード造影検査前後などを確認。特に75歳以上は投与の適否を慎重に判断。'},
+ mari:{label:'マリゼブ錠（オマリグリプチン）',use:'2型糖尿病・週1回',unit:'標準化eGFR',thresholds:[30],
+  ref:'230034_3969025F1022_2_02#page=1',section:'6・7.1〜7.3',edition:'2025年10月 第5版',
+  note:'週1回製剤です。同じ曜日に服用し、同じ日に2回分を服用しないよう説明を確認。低血糖に注意。'},
+ miro:{label:'タリージェ錠・OD錠（ミロガバリン）',use:'神経障害性疼痛',unit:'推算CCr',thresholds:[30,60,90],
+  ref:'430574_1190026F1028_1_14#page=2',section:'6・7・9.2',edition:'2026年10月 第10版',
+  note:'初期と有効用量を区別。低用量から開始し、忍容性・効果を確認。増量間隔、めまい・傾眠・転倒、運転禁止の説明を確認。'},
+ sita:{label:'ジャヌビア錠（シタグリプチン）',use:'2型糖尿病',unit:'CCr',thresholds:[30,50],
+  ref:'170050_3969010F1034_2_36#page=1',section:'6・7.1',edition:'2026年6月 第5版',
+  note:'単剤の規格のみ。増量は効果不十分時に経過を確認。低血糖を起こし得る併用薬にも注意。'},
+ flu:{label:'タミフルカプセル75（オセルタミビル）',use:'A・B型インフルエンザの治療',unit:'CCr',thresholds:[10,30],
+  ref:'450045_6250021M1027_1_40#page=1',section:'6・7.1・7.4',edition:'2024年10月 第2版',
+  note:'発症から2日以内に開始する成人の治療のみ。予防投与、ドライシロップは対象外。発熱時の脱水・腎機能変化に注意。'},
+ val:{label:'バルトレックス錠500（バラシクロビル）',use:'帯状疱疹',unit:'CCr',thresholds:[10,29,30,49,50],
+  ref:'340278_6250019F1020_1_22#page=1',section:'6・7.2・9.2',edition:'2026年2月 第3版',
+  note:'帯状疱疹の成人のみ。単純疱疹・再発抑制は対象外。腎機能変動、脱水、精神神経症状に注意。'},
+ levo:{label:'クラビット錠（レボフロキサシン）',use:'通常500 mgの成人・肺炎／膀胱炎',unit:'CCr',thresholds:[20,50],
+  ref:'430574_6241013C2024_1_24#page=2',section:'6・7.1・7.2',edition:'2023年3月 第2版',
+  note:'経口の標準用法を選択した肺炎・膀胱炎に限定。適応、感受性、他剤の選択肢、投与期間を確認。注射からの切替や結核などは対象外。'}
+};
+function display(v,precision=2){
+ if(v===null)return '—';
+ // Do not round a value up to or down to an integer boundary.
+ for(let n=precision;n<=10;n++){
+  const s=v.toFixed(n);
+  if(Number(s)===v||(!Number.isInteger(Number(s))&&Math.floor(Number(s))===Math.floor(v)))return s;
+ }
+ return String(v);
+}
+function band(k,v){
+ if(!Number.isFinite(v)||v<=0)throw Error('指標を確認してください。');
+ switch(k){
+ case 'met': return v<30?0:v<45?1:v<60?2:3;
+ case 'mari':return v<30?0:1;
+ case 'miro':return v<30?0:v<60?1:v<90?2:3;
+ case 'sita':return v<30?0:v<50?1:2;
+ case 'flu':return v<=10?0:v<=30?1:2;
+ case 'val':return v<10?0:v<=29?1:v<30?-1:v<=49?2:v<50?-1:3;
+ case 'levo':return v<20?0:v<50?1:2;
+ default:throw Error('薬剤を選択してください。');
+ }
+}
+function reference(k,v){
+ const i=band(k,v);
+ const row=(range,summary,detail,data={})=>({k,i,range,summary,detail,...data});
+ if(k==='met'){
+  if(!i)return row('30 未満','禁忌','重度腎機能障害に該当。処方を進めず、処方医・薬剤師に確認してください。透析中も禁忌です。',{block:true});
+  const max=[0,750,1500,2250][i];
+  return row(['','30 以上 45 未満','45 以上 60 未満','60 以上'][i],
+   (i===1?'有益性が危険性を上回る場合のみ。':'')+(i===3?'成人の1日最高量 ':'1日最高量の目安 ')+max+' mg',
+   (i===3?'最大量は開始量ではありません。':'少量開始、漸増、頻回の腎機能確認が必要です。')+'1日量を2〜3回に分け、食直前または食後。',{max});
+ }
+ if(k==='mari'){
+  const amt=i===0?12.5:25;
+  return row(i===0?'30 未満':'30 以上','1回 '+amt+' mg、週1回', (i===0?'腎機能に応じた用量はシミュレーションに基づくため慎重に観察。':'')+'毎週同じ曜日。連日投与を避けてください。',{amt});
+ }
+ if(k==='miro'){
+  const start=i<2?2.5:5,min=i<2?5:10,max=i<2?7.5:15,freq=i===0?1:2;
+  return row(['30 未満','30 以上 60 未満','60 以上 90 未満','90 以上'][i],
+    '初期は1回 '+start+' mg、1日'+freq+'回',
+    (i===3?'一般用法での維持は1回10〜15 mg。':'有効用量は1回あたり最低 '+min+' mg、推奨 '+max+' mg。')+'いずれも1日'+freq+'回。初期から有効用量までの1日量は '+(start*freq)+'〜'+(max*freq)+' mg。',{start,min,max,freq});
+ }
+ if(k==='sita'){
+  const usual=[12.5,25,50][i],max=usual*2;
+  return row(['30 未満','30 以上 50 未満','50 以上'][i],'通常1回 '+usual+' mg、1日1回','最大は1回 '+max+' mg、1日1回。通常量と最大量の取り違えに注意。',{usual,max,freq:1});
+ }
+ if(k==='flu'){
+  if(!i)return row('10 以下','推奨用量は未確立','治療用量の照合を停止しました。処方医・薬剤師に確認してください。',{block:true});
+  return row(i===1?'10 超 30 以下':'30 超','1回 75 mg、1日'+i+'回','治療期間は5日間。30 ちょうどは1日1回の区分です。',{amt:75,freq:i});
+ }
+ if(k==='val'){
+  if(i===-1)return row('整数表記の境界','照合を保留','電子添文の「10〜29」「30〜49」の間または49超50未満の小数です。区分を丸めて決めず、原典と腎機能を再確認してください。',{block:true});
+  const amt=i===0?500:1000,interval=[24,24,12,8][i];
+  return row(['10 未満','10〜29','30〜49','50 以上'][i],'1回 '+amt+' mg、'+interval+'時間ごと','投与間隔を時間単位で照合してください。',{amt,interval});
+ }
+ if(k==='levo'){
+  const next=i===0?3:2,amt=i===2?500:250,interval=i===0?48:24;
+  return row(['20 未満','20 以上 50 未満','50 以上'][i],'初日は 500 mg を1回',
+   (i===0?'2日目の投与なし。':'')+next+'日目から '+amt+' mg を'+(i===0?'2日に1回。':'1日1回。')+'1日量は分割しません。',{amt,next,interval});
+ }
+}
+function checkRx(r,mg,freq,phase){
+ if(!r||r.block)throw Error('現在は照合できません。');
+ const amount=readNumber(mg,'成分量（mg）',0.01,9999,2);
+ if(!freq)throw Error('回数または投与間隔を選んでください。');
+ const f=Number(freq);
+ function outcome(level,summary){return {level,summary}}
+ const mismatch=(msg)=>outcome('alert',msg+' 処方・経過と電子添文を再確認してください。');
+ const same=msg=>outcome('info',msg+' 投与可否や処方全体の適否は判定していません。');
+ switch(r.k){
+ case 'met':
+  if(amount>r.max)return mismatch('入力した1日総量が最高量'+(r.i<3?'の目安':'')+'を超えます。');
+  if(amount%250!==0)return mismatch('1日量が250 mg単位ではありません。分割錠などは照合範囲外です。');
+  if(f!==2&&f!==3)return mismatch('1日2〜3回の分割と異なります。');
+  if(amount<250*f)return mismatch('250 mg錠単位では指定の回数に分割できません。');
+  return same('1日総量は上限を超えず、分割回数は記載内です。開始量、各回量、増量の妥当性は別途確認が必要です。');
+ case 'mari':
+  return amount===r.amt&&freq==='weekly'?same('1回量と週1回の間隔が一致します。服用曜日を確認してください。'):mismatch('週1回製剤です。1回量または服用間隔が異なります。');
+ case 'miro':
+  if(!['start','maintenance'].includes(phase))throw Error('初期または有効用量を選んでください。');
+  if(f!==r.freq)return mismatch('投与回数が異なります。');
+  if(phase==='start'&&amount!==r.start)return mismatch('初期の1回量が異なります。');
+  if(phase==='maintenance'&&amount!==r.min&&amount!==r.max&&!(r.i===3&&amount===12.5))return mismatch('有効用量の範囲外、または本画面で照合できる規格・段階と異なります。');
+  return same('選択した段階の1回量・回数は記載範囲内です。増量途中や製剤規格は照合対象外です。');
+ case 'sita':
+  if(amount>r.max||f!==1)return mismatch('1回量が最大量を超えるか、回数が異なります。');
+  if(amount!==r.usual)return mismatch('最大量以下ですが通常量とは異なります。増量の経緯などを確認してください。');
+  return same('通常量・回数と一致します。');
+ case 'flu':
+  return amount===r.amt&&f===r.freq?same('1回量と回数が治療用の目安に一致します。投与日数・開始時期は別途確認してください。'):mismatch('治療用の1回量または回数が異なります。');
+ case 'val':
+  return amount===r.amt&&f===r.interval?same('帯状疱疹の1回量と投与間隔の目安に一致します。'):mismatch('帯状疱疹の1回量または投与間隔が異なります。');
+ case 'levo':
+  if(amount!==500||f!==1)return mismatch('初日の量または回数が異なります。');
+  if(!phase)throw Error('2日目以降の予定を選んでください。');
+  return phase===r.next+'-'+r.amt+'-'+r.interval?same('初日とそれ以降の用法の目安に一致します。'):mismatch('2日目以降の用量または投与間隔が異なります。');
+ default:throw Error('薬剤を選び直してください。');
+ }
+}
+
+
+// START UI
+const $=id=>document.getElementById(id),set=(id,s)=>{$(id).textContent=s};
+const coreFields=['age','sex','cr','weight','height'];
+const stages=['amount','frequency','phase'];
+let calculated=null,active=null,expiry=0,timer=0;
+const selected=()=>$('drug').value;
+const raw=()=>Object.fromEntries(coreFields.map(id=>[id,$(id).value]));
+const fingerprint=()=>JSON.stringify(raw());
+const sourceKey=()=>JSON.stringify([fingerprint(),selected(),$('method').value,$('own').value,$('verified').checked,$('eligible').checked]);
+const resetSelect=(id,entries)=>$(id).replaceChildren(new Option('選択してください',''),...entries.map(([v,t])=>new Option(t,String(v))));
+function eraseCompare(){
+ set('assessment','');$('assessment').className='';
+}
+function revoke(clear=true){
+ active=null;
+ if(clear)$('verified').checked=false;
+ $('ref').hidden=true;$('rx').hidden=true;
+ for(const id of ['medname','metric','range','headline','instruction','edge','rxerror','rxhint','amountLabel','phaseLabel','frequencyLabel'])set(id,'');
+ $('amount').value='';$('frequency').replaceChildren();$('phase').replaceChildren();eraseCompare();
+}
+function limitation(m){
+ if(m.bmi===null)return '薬剤照合には体重と身長の両方が必要です。';
+ if(m.bmi<18.5||m.bmi>=25)return 'BMIが本画面の照合範囲（18.5以上25未満）外のため、薬剤の照合を保留します。実測体重を使った推算には誤差が生じます。';
+ if(m.cr<0.4||m.ccr>250||m.egfr>180)return '極端な推算値や低い血清Crでは過大評価のおそれがあります。数値、単位、筋肉量を確認してください。薬剤の照合を保留します。';
+ return '';
+}
+function prerequisites(){
+ const k=selected(),d=definitions[k],m=calculated?.values;
+ const mixed=d?.unit==='CCr';
+ $('methodArea').hidden=!mixed;
+ $('ownBox').hidden=!mixed||$('method').value!=='own';
+ let msg='';
+ if(!m)msg='先に腎機能を計算してください。';
+ else if(k==='met'&&m.egfr<30)msg='標準化eGFRが30未満です。メトグルコは禁忌です。処方医・薬剤師に確認してください。';
+ else if(limitation(m))msg='推算値の欄で照合の条件を確認してください。';
+ else if(!d)msg='確認する薬剤を選択してください。';
+ else if(mixed&&!['cg','own'].includes($('method').value))msg='CCrの評価方法を選択してください。未確認の場合は照合できません。';
+ $('needs').className=msg.includes('禁忌')?'danger':'sub';
+ $('needs').hidden=!msg;set('needs',msg);
+ $('gate').hidden=Boolean(msg);
+ return !msg;
+}
+function clearRenal(keep=false){
+ calculated=null;
+ $('values').hidden=true;
+ for(const id of ['absolute','egfr','ccr','size','summary','caution','status'])set(id,'');
+ if(!keep)$('eligible').checked=false;
+ $('method').value='';$('own').value='';
+ revoke();prerequisites();
+}
+function inform(){
+ revoke();$('method').value='';$('own').value='';
+ const d=definitions[selected()];
+ $('about').hidden=!d;
+ set('guide',d?'指標　'+d.unit+'　｜　'+d.use:'薬剤を選ぶと対象疾患、使用する指標と電子添文を確認できます。');
+ set('note',d?.note||'');
+ $('source').removeAttribute('href');
+ if(d){
+  $('source').href='https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/'+d.ref;
+  set('source','PMDA 電子添文　'+d.edition+'　§'+d.section+' ↗');
+ }
+ prerequisites();
+}
+function clearAll(reason=''){
+ clearTimeout(timer);expiry=0;
+ for(const id of [...coreFields,'drug'])$(id).value='';
+ clearRenal();inform();set('status',reason);
+}
+function touch(){
+ if(expiry&&Date.now()>=expiry){clearAll('15分間操作がなかったため、入力と結果を消去しました。');return false}
+ clearTimeout(timer);expiry=Date.now()+900000;
+ timer=setTimeout(()=>clearAll('15分間操作がなかったため、入力と結果を消去しました。'),900000);
+ return true;
+}
+function run(){
+ if(!touch())return;
+ clearRenal(true);
+ try{
+  const m=estimate(raw());
+  if(!$('eligible').checked)throw Error('対象外の条件・検査値を確認してからチェックしてください。');
+  calculated={key:fingerprint(),values:m};
+  for(const id of ['egfr','absolute','ccr'])set(id,display(m[id]));
+  set('summary',m.age+'歳　'+(m.sex==='F'?'女性':'男性')+'　Cr '+m.cr.toFixed(2)+' mg/dL'+(m.weight===null?'':'　'+m.weight+' kg')+(m.height===null?'':'　'+m.height+' cm'));
+  set('size',m.bsa===null?'未入力の項目に依存する指標は「—」と表示します。':'体表面積 '+display(m.bsa,3)+' m²　／　BMI '+display(m.bmi)+' kg/m²');
+  let alert=limitation(m);
+  if(m.bmi!==null&&Number(display(m.bmi))===18.5&&m.bmi<18.5)set('size',$('size').textContent+'（18.5未満）');
+  set('caution',alert);$('caution').hidden=!alert;
+  $('values').hidden=false;prerequisites();$('resultTitle').focus();
+ }catch(e){set('status',e.message)}
+}
+function configure(r){
+ const k=r.k;
+ let freq=[[1,'1日1回'],[2,'1日2回'],[3,'1日3回'],['other','その他']],phase=[];
+ set('amountLabel',k==='met'?'1日総量（mg/日）':(k==='levo'?'初日の1回量（mg）':'1回量（mg/回）'));
+ set('frequencyLabel',k==='met'?'1日の分割回数':k==='levo'?'初日の回数':'投与回数');
+ let hint='錠数ではなく、成分量をmgで入力してください。';
+ if(k==='met')hint='各回を合計した1日分の成分量を入力。250 mg単位の錠剤で最高量と分割回数のみ照合します。';
+ if(k==='miro'){
+  set('phaseLabel','投与段階');
+  phase=[['start','初期用量'],['maintenance','有効用量（維持）']];
+  hint='漸増途中は対象外。電子添文の初期・有効用量の記載値と照合します。';
+ }
+ if(k==='mari'){freq=[['weekly','週1回'],['daily','1日1回'],['other','その他']];set('frequencyLabel','服用間隔')}
+ if(k==='val'){freq=[[8,'8時間ごと'],[12,'12時間ごと'],[24,'24時間ごと'],['other','その他']];set('frequencyLabel','投与間隔')}
+ if(k==='levo'){
+  set('phaseLabel','2日目以降の処方内容');
+  phase=[['2-500-24','2日目から500 mgを1日1回'],['2-250-24','2日目から250 mgを1日1回'],['3-250-48','2日目は投与せず、3日目から250 mgを2日に1回'],['other','その他']];
+  hint='初日の1回量と回数に加えて、2日目以降の内容も選択してください。';
+ }
+ set('rxhint',hint);resetSelect('frequency',freq);resetSelect('phase',phase);
+ $('phaseBox').hidden=!phase.length;
+ $('rx').hidden=false;
+}
+function findReference(){
+ if(!touch())return;
+ revoke(false);
+ try{
+  if(!calculated||calculated.key!==fingerprint()||!$('eligible').checked){clearRenal();throw Error('入力・条件を再確認し、再計算してください。')}
+  if(!prerequisites())return;
+  const k=selected(),d=definitions[k],m=calculated.values;
+  const gfr=d.unit==='標準化eGFR',other=d.unit==='CCr'&&$('method').value==='own';
+  const v=gfr?m.egfr:other?readNumber($('own').value,'別途確認したCCr（mL/min）',0.01,300,2):m.ccr;
+  if(!$('verified').checked)throw Error('薬剤の適用条件を確認してください。');
+  if(other&&band(k,v)!==band(k,m.ccr))throw Error('別途確認したCCrと推算CCrで区分が異なるため、用量の照合を保留しました。測定法、採血時点、体格などを再評価してください。');
+  const r=reference(k,v);
+  active={r,key:sourceKey()};
+  const unit=gfr?'mL/min/1.73 m²':'mL/min';
+  set('medname',d.label+'　'+d.use);
+  set('metric',(gfr?'標準化eGFR':other?'別途確認したCCr':'推算CCr（酵素法・CG式）')+'　'+display(v)+' '+unit);
+  set('range','該当区分　'+r.range+' '+(r.i===-1?'':unit));
+  set('headline',r.summary);set('instruction',r.detail);
+  const near=d.thresholds.some(n=>Math.abs(n-v)<=1);
+  $('edge').hidden=!near;
+  if(near)set('edge','境界値またはその近く（差1以内）です。検査値の精度、推移、推算誤差を再確認してください。');
+  $('refcard').className='reference'+(r.block?' blocked':(near||k==='met'&&r.i===1)?' careful':'');
+  if(!r.block)configure(r);
+  $('ref').hidden=false;$('ref').focus();
+ }catch(e){$('verified').checked=false;set('rxerror',e.message)}
+}
+function compare(){
+ if(!touch())return;
+ eraseCompare();
+ if(!active||active.key!==sourceKey()||!calculated||calculated.key!==fingerprint()){
+  clearRenal();set('rxerror','入力が変わりました。腎機能を再計算してください。');return;
+ }
+ try{
+  const r=checkRx(active.r,$('amount').value.trim(),$('frequency').value,$('phase').value);
+  $('assessment').className=r.level==='alert'?'danger':'info';
+  set('assessment',(r.level==='alert'?'要確認　':'照合結果　')+r.summary);
+ }catch(e){$('assessment').className='danger';set('assessment',e.message)}
+}
+for(const [id,d] of Object.entries(definitions))$('drug').add(new Option(d.label+'｜'+d.use,id));
+for(const event of ['input','change']){
+ document.addEventListener(event,e=>{
+  const id=e.target.id;
+  if(!touch())return;
+  if(coreFields.includes(id)||id==='eligible')clearRenal(id==='eligible');
+  if(id==='drug')inform();
+  if(id==='own'||id==='method'||id==='verified'){
+   if(id==='method')$('own').value='';
+   revoke(id==='verified'?false:true);prerequisites();
+  }
+  if(stages.includes(id))eraseCompare();
+ });
+}
+$('calc').addEventListener('click',run);
+$('lookup').addEventListener('click',findReference);
+$('check').addEventListener('click',compare);
+for(const id of ['reset','clearEnd'])$(id).addEventListener('click',()=>{clearAll('入力と結果をすべて消去しました。');$('sex').focus()});
+window.addEventListener('pagehide',()=>clearAll());
+window.addEventListener('pageshow',e=>{if(e.persisted)clearAll()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&expiry&&Date.now()>=expiry)clearAll('入力期限が過ぎたため消去しました。')});
+clearAll();
+
+</script></body></html>
