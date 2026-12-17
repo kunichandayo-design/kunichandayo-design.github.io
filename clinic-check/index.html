@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dp8QCcPZ1aSOorw7wEebkTIW9qs91JOrxm1gF/DpfuY='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訪問・検査の申し送りチェック｜医療ツール集</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7;background:#f7f6f0;color:#1b3734;font-size:15px;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:auto;padding:28px clamp(16px,4vw,44px) 40px}
+header,.row,.switch,.control{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{border-bottom:1px solid #c5d6cc;padding-bottom:15px;color:#276658;letter-spacing:.08em;font-size:13px;font-weight:600}
+header span{background:#e2ebe0;padding:3px 10px;border-radius:4px;letter-spacing:0;font-weight:500}
+h1,h2,p,ul{margin:0}h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;font-size:clamp(26px,4.6vw,38px);line-height:1.55;margin:24px 0 4px;letter-spacing:.04em}
+h2{font-size:18px}p{color:#4b625d}.switch{justify-content:flex-start;gap:6px;padding:5px;margin:24px 0 20px;border:1px solid #ccd9d0;border-radius:12px;background:#fff}
+button{color:inherit;font:inherit;font-weight:600;background:white;border:1px solid #cdd9d2;padding:9px 14px;cursor:pointer;border-radius:7px;min-height:44px}
+button:focus-visible{outline:3px solid #bd6c15;outline-offset:3px}button:hover{background:#f1f6f3}
+.switch button{flex:1;font-size:15px;border-color:transparent}
+button[aria-pressed=true],.control button:first-child{background:#095d50;border-color:#095d50;color:white}
+.layout{display:grid;grid-template-columns:1.58fr 1fr;align-items:start;gap:20px}
+section,aside{background:#fff;border-radius:15px;border:1px solid #d2ded8;overflow:hidden}
+.top{padding:20px 22px 16px;border-bottom:1px solid #dae2dd}
+#count{font-size:13px;color:#37665a}.track{background:#e8eee8;border-radius:10px;height:6px;overflow:hidden;margin-top:13px}
+#progress{display:block;height:100%;width:0;background:#0c7664}
+.item{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid #e5ebe6}
+.item:last-child{border:none}
+.item b{font-size:15px;line-height:1.6;display:block}
+.item p{font-size:13px;margin-top:2px}
+.options{display:flex;gap:5px}.options button{font-size:13px;font-weight:500;padding:6px 9px}
+.options button[data-k="0"][aria-pressed=true]{background:#fff1da;color:#804308;border-color:#e9c28a}
+.options button[data-k="2"][aria-pressed=true]{background:#455c5c;border-color:#455c5c}
+aside{padding:21px 22px 22px;border-top:4px solid #0c6859}
+aside h2{margin:0 0 9px}aside p,footer{font-size:13px}#left{margin:14px 0 0;padding:0;list-style:none}#left li{padding:7px 0 7px 17px;position:relative;font-size:14px;border-bottom:1px solid #e5ebe6}
+#left li:before{content:'';position:absolute;top:16px;left:1px;width:6px;height:6px;border-radius:50%;background:#c37521}
+#left li.none:before{background:#0c7664}
+.note{margin:18px 0;color:#2d534b;background:#edf4ef;border-radius:8px;padding:13px 15px;line-height:1.8;font-size:13px}
+.control{flex-wrap:wrap;gap:9px}.control button{font-size:14px;padding:9px;flex:1 1 125px}
+#feedback{margin:7px 0 0;color:#84511d}
+footer{padding:18px 0;color:#556962}dialog{max-width:min(400px,93vw);border:1px solid #c5d6cc;border-radius:15px;padding:24px;background:white;color:#1b3734}
+dialog::backdrop{background:#132c2680}dialog p{margin:8px 0 19px}
+#paper{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.item,.top,aside{padding:15px 18px}.item>div:first-child{min-width:min(100%,205px)}}
+@media(max-width:525px){.switch{gap:2px;margin-top:16px}.switch button{font-size:13px;padding:8px 0}.options{width:100%}.options button{flex:1}.item{gap:9px}header{font-size:11px}h1{margin-top:18px}}
+@media print{@page{size:A4;margin:18mm}body{background:white;color:#111}main,dialog{display:none}#paper{display:block}#paper li{padding:14px 0 32px;border-bottom:1px solid #aaa;break-inside:avoid}#paper p{margin:12px 0}#paper h1{font-size:22pt}#paper h2{margin-top:22px}}
+a{color:#095d50;text-underline-offset:3px}a:focus-visible{outline:3px solid #bd6c15}
+.rule{color:#703b18;border-left:4px solid #b1763b;margin:0 0 18px;background:#fff4e1;padding:10px 16px;font-size:14px}
+.control button:disabled{cursor:default;background:#e9efeb;color:#49675a;border-color:#cdd9d2}
+.switch button{line-height:1.45}.row{flex-wrap:wrap}#count{white-space:nowrap}
+@media (min-width:851px) and (min-height:740px){aside{position:sticky;top:14px}}
+@media(max-width:525px){header{flex-wrap:wrap;gap:5px}header span{padding:3px 7px}.switch button{min-height:54px}.options button{padding:6px 3px}.item,.top{padding:13px 14px}.item p{font-size:14px}}
+@media print{#paper li{padding:8pt 0 16pt;line-height:1.4}#paper p{font-size:11pt;color:#111}#paper h1{font-size:17pt;margin:0}#paper h2{font-size:13pt}#paper ul{padding-left:16pt}#paper li::marker{content:'□  '}#paper{font-size:12pt}}
+</style></head><body>
+<main>
+<header><a href="/">← 医療ツール集</a><span>選択内容は保存・送信しません</span></header>
+<h1>訪問・検査の申し送りチェック</h1>
+<p>場面を選び、各項目を「確認済み」か「対象外」にすると、未確認の項目だけが申し送り候補に残ります。</p>
+<div id="modes" class="switch" role="group" aria-label="診療の場面"></div>
+<p class="rule" id="rule"></p>
+<div class="layout">
+<section aria-labelledby="scene">
+<div class="top"><div class="row"><h2 id="scene">確認リスト</h2><span id="count" aria-live="polite" aria-atomic="true"></span></div><div class="track"><span id="progress" aria-hidden="true"></span></div></div>
+<div id="tasks"></div>
+</section>
+<aside aria-labelledby="pending"><h2 id="pending">申し送り候補</h2>
+<p>「未確認」の項目だけを表示します。</p>
+<ul id="left"></ul>
+<div class="note"><b>院内で決めること</b><br>担当者・対応期限・連絡できない場合の引き継ぎ先を、電子カルテ等に記録してください。</div>
+<div class="control"><button id="print" type="button">未確認を印刷</button><button id="reset" type="button">最初に戻す</button></div>
+<p id="feedback" role="status"></p>
+</aside>
+</div>
+<footer>次の方に移るときは「最初に戻す」を押してください。患者情報の入力欄はありません。画面を閉じるか再読み込みすると選択は消えます。印刷時は出力先と用紙の取り扱いをご確認ください。診療判断や完了記録には使えません。</footer>
+<noscript>チェックにはJavaScriptを有効にしたブラウザが必要です。</noscript>
+</main>
+<dialog id="confirm" aria-labelledby="dialogtitle" aria-describedby="reason"><h2 id="dialogtitle">選択をリセットしますか？</h2><p id="reason">いまの選択は消えます。</p><div class="control"><button id="cancel" autofocus>戻る</button><button id="ok">リセットする</button></div></dialog>
+<div id="paper"><h1 id="paperTitle">申し送り候補</h1><p>未確認項目の一覧　／　診療の完了を示す記録には使えません。</p>
+<ul id="printlist"></ul><p id="totals"></p><h2>引き継ぎの確認</h2><p>□ 担当者と期限を決めた　　□ 不在時の連絡先を確認した</p><p>対応状況は電子カルテ等に記録してください。この紙には患者情報を記載しないでください。</p></div>
+<script>
+'use strict';
+const scenes=[
+ ['定期訪問',[
+ ['前回からの変化','本人・家族・訪問看護の気づき'],
+ ['処方変更と残薬','薬局や訪問看護への連絡事項'],
+ ['医療材料の残数','次回の訪問までに必要な手配'],
+ ['訪問看護指示書','有効期間と更新担当'],
+ ['検査結果の共有','未報告の結果と確認担当'],
+ ['次回訪問の予定','日時、連絡先、家族への伝達']]],
+ ['退院後の初回訪問',[
+ ['退院時の申し送り','退院時要約と未解決事項'],
+ ['自宅にある薬との照合','退院時処方と変更・中止の伝達'],
+ ['医療機器と物品','手配状況と問い合わせ先'],
+ ['訪問看護との連携','初回訪問日と指示書の確認'],
+ ['本人と家族の希望','生活上の困りごとと相談先'],
+ ['次回受診・検査の予定','病院と診療所それぞれの担当']]],
+ ['検査フォロー',[
+ ['依頼した検査との照合','結果が未着の項目と確認予定日'],
+ ['医師による結果の確認','確認者と判断の記録'],
+ ['患者さんへの説明','説明した内容と連絡の結果'],
+ ['連絡がつかない場合','再連絡の担当と期限、院内での相談先'],
+ ['次の対応の手配','再診・再検査・紹介の要否と手配状況'],
+ ['フォローの完了確認','対応記録と未完了分の引き継ぎ先']]]
+];
+const el=id=>document.getElementById(id);
+const make=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e};
+let current=0,values=[],destination=0;
+function listInto(ul,titles){
+ ul.replaceChildren();
+ if(titles.length) titles.forEach(t=>ul.append(make('li',t)));
+ else{const li=make('li','未確認の項目はありません。');li.className='none';ul.append(li)}
+}
+function refresh(){
+ const [title,items]=scenes[current];
+ const pending=items.filter((it,i)=>values[i]===0).map(it=>it[0]);
+ const done=values.filter(v=>v===1).length;
+ el('count').textContent='未確認 '+pending.length+' ／ '+items.length;
+ el('progress').style.width=(items.length-pending.length)/items.length*100+'%';
+ el('feedback').textContent='確認済み '+done+'件　対象外 '+(items.length-pending.length-done)+'件';
+ listInto(el('left'),pending);listInto(el('printlist'),pending);
+ el('paperTitle').textContent=title+'　申し送り候補';
+ el('totals').textContent=el('count').textContent+'　'+el('feedback').textContent;
+ el('print').disabled=pending.length===0;
+ document.querySelectorAll('.options').forEach((row,i)=>Array.from(row.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===values[i]))));
+}
+function start(n){
+ current=n;const [title,items]=scenes[n];
+ values=items.map(()=>0);el('scene').textContent=title;
+ el('rule').textContent=n===2?'緊急の検査結果は院内の手順に従い、すぐに担当者へ連絡してください。未着の結果は確認する日を決めておきます。':'次の方に移る前に、対応が必要な内容を電子カルテ等に記録し、この画面を「最初に戻す」でリセットしてください。';
+ Array.from(el('modes').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===n)));
+ el('tasks').replaceChildren();
+ items.forEach(([label,hint],i)=>{
+ const row=make('div');row.className='item';const words=make('div');
+ words.append(make('b',label),make('p',hint));const opts=make('div');opts.className='options';opts.setAttribute('role','group');opts.setAttribute('aria-label',label);
+ ['未確認','確認済み','対象外'].forEach((state,k)=>{
+ const b=make('button',state);b.type='button';b.dataset.k=k;
+ b.addEventListener('click',()=>{values[i]=k;refresh()});opts.append(b);
+ });
+ row.append(words,opts);el('tasks').append(row);
+ });refresh();
+}
+function choose(n){
+ if(!values.some(Boolean)){start(n);return}
+ destination=n;
+ el('reason').textContent=n===current?'この場面の全項目を未確認に戻します。':'現在の選択は消え、「'+scenes[n][0]+'」に切り替わります。';
+ el('confirm').showModal();
+}
+scenes.forEach(([label],i)=>{const button=make('button',label);button.type='button';button.addEventListener('click',()=>{if(i!==current)choose(i)});el('modes').append(button)});
+el('reset').addEventListener('click',()=>choose(current));
+el('print').addEventListener('click',()=>window.print());
+el('cancel').addEventListener('click',()=>el('confirm').close());
+el('ok').addEventListener('click',()=>{el('confirm').close();start(destination);el('modes').children[current].focus()});
+start(0);
+window.addEventListener('pagehide',()=>{el('confirm').close();start(0)});
+window.addEventListener('pageshow',event=>{if(event.persisted){el('confirm').close();start(0)}});
+</script></body></html>
