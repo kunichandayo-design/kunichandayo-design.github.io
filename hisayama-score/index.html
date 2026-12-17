@@ -1,6 +1,212 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
-<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>久山町スコア｜安全点検中</title><style>body{max-width:620px;padding:6vw 24px;margin:auto;font:16px/1.9 system-ui,sans-serif;color:#193f39;background:#faf9f5}h1{font-size:26px}p{background:white;padding:22px;border-top:4px solid #a84026;border-radius:6px}a{color:#065b55}</style></head>
-<body><main><b>医療ツール集　／　安全点検中</b><h1>久山町スコア</h1><p>旧版の判定が学会の表と一致しないため一時停止中です。<a href="https://www.j-athero.org/jp/specialist/tools/" rel="noreferrer">日本動脈硬化学会の公式ツール</a>をご利用ください。<br>以前から開いている画面は閉じ、最新版を再読み込みしてください。</p><a href="/">医療ツール集へ</a></main></body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qp1jIVBxdyCBa18gUQ3P6eicIYCEHvQTx9keTcFeOr0='; style-src 'sha256-B/UWZTLM3u0ZYXP6LW7N0Qpxo3+AOSrTldiftVDOxbo='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>久山町スコア｜一次予防の脂質リスク評価</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#1c3337;font:16px/1.72 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;line-break:strict;overflow-wrap:anywhere}
+main{max-width:1080px;margin:auto;padding:24px clamp(14px,3.7vw,40px) 50px}
+a{color:#00695c;text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+nav,header,.actions,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-size:14px;color:#47665f;border-bottom:1px solid #c9d5d0;padding-bottom:14px}
+header{margin:24px 0 18px}h1,h2,h3,p,dl,dd{margin:0}
+h1{font:600 clamp(26px,4vw,38px)/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em}
+h2{font-size:18px;line-height:1.6}h3{font-size:16px}p{margin-top:5px}
+.tag{color:#125f55;font-size:14px;font-weight:600}
+small,footer,.hint{display:block;font-size:13px;font-weight:400;color:#4c6563}
+.hint{margin-top:4px}.guidance{background:#e8f1eb;border-radius:10px;padding:13px 18px;color:#28574c;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:18px;align-items:start;margin:18px 0}
+fieldset,aside{border:1px solid #d2ded8;margin:0;background:white;min-width:0;border-radius:15px;padding:20px}
+fieldset+fieldset{margin-top:15px}fieldset:disabled select,fieldset:disabled input{opacity:1;color:#385b53;background:#f2f6f3;-webkit-text-fill-color:#385b53}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:13px 0 2px}
+label{display:block;font-size:15px;font-weight:600;margin-top:15px}
+.row label{margin:0}small{line-height:1.55;margin-top:3px}
+input,select,button{font:inherit;color:inherit;background:white;border:1px solid #9ab2ac;border-radius:8px;padding:9px 11px;min-height:46px}
+input,select{display:block;margin-top:6px;width:100%;min-width:0;font-weight:400;font-size:16px}
+button{color:#075e52;cursor:pointer;padding:8px 14px;font-weight:600;font-size:14px}
+button:hover{background:#e2f5ef}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus,select:focus,a:focus-visible{outline:3px solid #479789;outline-offset:2px}
+[hidden]{display:none!important}.sample{color:#74450a;font-weight:600;background:#fff1d2;padding:10px 16px;border-radius:8px;margin:12px 0}
+aside{border-top:4px solid #0c6256}
+aside p{font-size:14px}.output{margin:15px 0 10px;padding:14px;background:#edf5ef;border-radius:12px;color:#115a4e}
+#risk{font-size:clamp(28px,4vw,36px);line-height:1.45;font-weight:700;font-variant-numeric:tabular-nums}
+#tier{font-size:18px;font-weight:700}.output[data-level="1"]{background:#fff0d9;color:#754311}.output[data-level="2"]{background:#ffebe4;color:#862f23}
+dl{margin:9px 0 16px;font-size:14px}.pair{padding:6px 0;border-bottom:1px solid #e2e9e4}
+dd{font-weight:650}#status{padding:12px 0}#status.blocked{color:#83361a;font-weight:600}
+#exampleMark{font-size:15px;color:#89420b;font-weight:650}
+footer{border-top:1px solid #c5d2ca;padding-top:12px;margin-top:17px}
+@media(min-width:860px) and (min-height:860px){aside{position:sticky;top:12px}}
+@media(max-width:780px){.layout{grid-template-columns:1fr;gap:14px}header{margin:17px 0 13px}fieldset,aside{padding:16px}.actions{width:100%}.actions button{flex:1}}
+@media(max-width:445px){.row{grid-template-columns:1fr}.actions button{font-size:13px;padding:8px}nav{font-size:12px}}
+@media print{nav,.actions{display:none}body{background:white}main{padding:0}.layout{display:block}fieldset,aside{break-inside:avoid;margin-bottom:16px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">← 医療ツール集</a><span>医療従事者向け　／　40〜79歳</span></nav>
+<header>
+<div><div class="tag">一次予防　・　脂質管理</div><h1>久山町スコア</h1></div>
+<div class="actions"><button type="button" id="demo">架空例で試す</button><button type="button" id="reset">入力を消去</button></div>
+</header>
+<p class="guidance"><strong>旧版をお使いの方へ</strong>　2026年12月17日に計算方法を修正しました。旧版の評価を転記した場合は、学会資料で再確認してください。</p>
+<p class="guidance">冠動脈疾患・アテローム血栓性脳梗塞の10年発症リスクを推計します。個人を特定できる情報は入力しないでください。入力値はこの画面だけで処理し、保存・送信しません。</p>
+<p id="sample" class="sample" hidden>架空例を表示中です。別の条件で試すときは「入力を消去」を押してください。</p>
+<noscript>計算にはJavaScriptが必要です。ページ下部に学会の資料へのリンクがあります。</noscript>
+<div class="layout">
+<div>
+<fieldset id="eligibility" aria-labelledby="step1">
+<h2 id="step1">1　スコアの適用条件</h2>
+<label>年齢（満年齢）<input id="age" type="text" inputmode="numeric" autocomplete="off" placeholder="40〜79歳" spellcheck="false"></label>
+<label>家族性高コレステロール血症または家族性Ⅲ型高脂血症
+<select id="family" autocomplete="off"><option value="">未確認</option><option value="no">いずれもなし</option><option value="yes">あり・疑い</option></select></label>
+<label>冠動脈疾患またはアテローム血栓性脳梗塞の既往
+<small>明らかなアテロームを伴う他の脳梗塞も含みます。定義は学会の図3-1を参照してください。</small>
+<select id="secondary" autocomplete="off"><option value="">未確認</option><option value="no">いずれもなし</option><option value="yes">あり</option></select></label>
+<label>糖尿病、慢性腎臓病（CKD）、末梢動脈疾患（PAD）
+<small>糖尿病に至らない耐糖能異常は、次の採点項目で確認します。</small>
+<select id="high" autocomplete="off"><option value="">未確認</option><option value="no">いずれもなし</option><option value="yes">1つ以上あり</option></select></label>
+</fieldset>
+<fieldset id="measurements" aria-labelledby="step2" hidden>
+<h2 id="step2">2　採点に必要な6項目</h2>
+<p class="hint">数値の単位と測定条件を確認し、全項目を入力してください。</p>
+<div class="row">
+<label>性別<select id="sex" autocomplete="off"><option value="">未選択</option><option value="female">女性</option><option value="male">男性</option></select></label>
+<label>収縮期血圧（mmHg）<input id="sbp" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+<label>LDL-C（mg/dL）<input id="ldl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+<label>HDL-C（mg/dL）<input id="hdl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+<label>耐糖能異常<select id="glucose" autocomplete="off"><option value="">未確認</option><option value="no">なし</option><option value="yes">あり（糖尿病を除く）</option></select></label>
+<label>現在の喫煙<select id="smoking" autocomplete="off"><option value="">未確認</option><option value="no">なし・過去に喫煙</option><option value="yes">あり</option></select></label>
+</div>
+<p class="hint">習慣的に毎日1本以上の喫煙を「あり」とします。食後採血やTG 400 mg/dL以上の場合など、LDL-Cの評価が難しいときは原典を参照してください。non-HDL-Cは入力できません。</p>
+</fieldset>
+</div>
+<aside aria-labelledby="heading" aria-live="polite" aria-atomic="true">
+<h2 id="heading">評価結果</h2>
+<p id="exampleMark" hidden>架空例の結果</p>
+<p id="status">適用条件を確認してください。</p>
+<div id="result" hidden>
+<div id="output" class="output"><div class="pair"><strong>10年発症リスク</strong><span id="tier"></span></div><div id="risk"></div><div id="score"></div></div>
+<h3>点数の内訳</h3><dl id="breakdown"></dl>
+<h3>脂質管理の目標値（参考）</h3>
+<dl id="targets"></dl>
+<p id="warning" hidden></p>
+<p>目標値は一次予防の目安です。実際の方針は個々の病態、服薬状況などを踏まえて医師が判断してください。</p>
+</div>
+<p><a href="https://www.j-athero.org/jp/general/ge_tool2/" target="_blank" rel="noopener noreferrer">学会公式ツールで確認する ↗</a></p>
+</aside>
+</div>
+<footer>
+<p>日本動脈硬化学会『動脈硬化性疾患予防ガイドライン2022年版』第3章の採点方法を用いた独自の計算ツールです。学会の公式アプリではありません。</p>
+<p><a href="https://www.j-athero.org/jp/wp-content/uploads/publications/pdf/GL2022_s/03_230210.pdf#page=4" target="_blank" rel="noopener noreferrer">適用条件・採点（図3-1、図3-2）</a>　<a href="https://www.j-athero.org/jp/wp-content/uploads/publications/pdf/GL2022_s/03_230210.pdf#page=6" target="_blank" rel="noopener noreferrer">管理目標（表3-2）</a>　参照日 2026年12月17日</p>
+<p>外部リンクを開くと学会サイトへ移動します。入力値は引き継がれません。</p>
+</footer></main>
+<script>
+'use strict';
+// JAS 2022, chapter 3. A blank or unknown answer must never be treated as a negative.
+function eligibility(v) {
+  if (!v.age) return '年齢と適用条件を確認してください。';
+  if (!/^[1-9][0-9]{0,2}$/.test(v.age) || +v.age < 40 || +v.age > 79)
+    return '40〜79歳の整数のみが対象です。スコアと管理目標は表示しません。';
+  if (v.family === 'yes') return '対象外です。家族性脂質異常症の評価について原典の第4・5章を確認してください。';
+  if (v.family !== 'no') return '家族性脂質異常症の有無を確認してください。';
+  if (v.secondary === 'yes') return '二次予防に該当します。一次予防スコアは算出しません。';
+  if (v.secondary !== 'no') return '既往を確認してください。';
+  if (v.high === 'yes') return '一次予防の高リスクに該当します。点数からの推計は行いません。糖尿病の合併病態などを含めて原典をご確認ください。';
+  if (v.high !== 'no') return '糖尿病・慢性腎臓病・末梢動脈疾患の有無を確認してください。';
+  return '';
+}
+function calculate(v) {
+  const stop = eligibility(v);
+  if (stop) return {message: stop};
+  const missing = '6項目すべてに回答すると計算します。';
+  // Conservative input limits for typo prevention, not diagnostic thresholds.
+  for (const [id, title, min, max] of [['sbp','収縮期血圧',50,300],['ldl','LDL-C',1,999],['hdl','HDL-C',1,300]]) {
+    const s = v[id];
+    if (!s) continue;
+    if (!/^[1-9][0-9]{0,2}(?:\.[0-9]{1,2})?$/.test(s) || +s < min || +s > max)
+      return {message:title+' の入力値と単位をご確認ください。この画面の入力範囲は'+min+'〜'+max+'（小数第2位まで）です。'};
+  }
+  if (!v.sbp || !v.ldl || !v.hdl || !['female','male'].includes(v.sex) ||
+      !['yes','no'].includes(v.glucose) || !['yes','no'].includes(v.smoking)) return {message:missing};
+  const points = [
+    ['性別', v.sex === 'male' ? 7 : 0],
+    ['収縮期血圧', [120,130,140,160].filter(cut => +v.sbp >= cut).length],
+    ['耐糖能異常', v.glucose === 'yes' ? 1 : 0],
+    ['LDL-C', [120,140,160].filter(cut => +v.ldl >= cut).length],
+    ['HDL-C', (+v.hdl < 40 ? 2 : +v.hdl < 60 ? 1 : 0)],
+    ['現在の喫煙', v.smoking === 'yes' ? 2 : 0]
+  ];
+  const total = points.reduce((n,p) => n+p[1],0);
+  const decade = Math.floor(+v.age / 10);
+  // Overlapping age-specific probabilities, stored once in tenths of a percent.
+  // The index shift is for storage only. It is NOT part of the displayed score.
+  const index = total + [0,5,11,16][decade-4];
+  const tenth = [11,13,14,17,19,22,26,30,34,39,45,52,60,69,79,91,104,119,136,155,177,202,229,259,293,330,370,411][index-8];
+  const risk = index < 8 ? '1.0%未満' : (tenth/10).toFixed(1)+'%';
+  const level = index < 13 ? 0 : index < 24 ? 1 : 2;
+  const ldlGoal = [160,140,120][level];
+  return {total,points,decade,risk,level,ldlGoal,tier:['低','中','高'][level]+'リスク'};
+}
+// UI
+const byId = id => document.getElementById(id);
+const inputs = Array.from(document.querySelectorAll('input,select'));
+const groups = [byId('eligibility'),byId('measurements')];
+const demo = {age:'55',family:'no',secondary:'no',high:'no',sex:'male',sbp:'135',ldl:'145',hdl:'45',glucose:'no',smoking:'no'};
+function renderPairs(id,entries) {
+  const box = byId(id);
+  box.replaceChildren();
+  for (const [k,v] of entries) {
+    const row = document.createElement('div'), name = document.createElement('dt'), value = document.createElement('dd');
+    row.className = 'pair';
+    name.textContent=k;
+    value.textContent=v;
+    row.append(name,value);
+    box.append(row);
+  }
+}
+function refresh() {
+  const v=Object.fromEntries(inputs.map(input => [input.id,input.value.trim()]));
+  groups[1].hidden = Boolean(eligibility(v));
+  if (groups[1].hidden) groups[1].querySelectorAll('input,select').forEach(item => {item.value='';});
+  const r = calculate(v);
+  byId('result').hidden = true;
+  byId('status').hidden = !r.message;
+  byId('status').textContent = r.message || '';
+  byId('status').classList.toggle('blocked', Boolean(r.message && (v.age || v.family || v.secondary || v.high)));
+  for (const id of ['tier','risk','score','breakdown','targets','warning']) byId(id).replaceChildren();
+  if (r.message) return;
+  byId('tier').textContent=r.tier;
+  byId('risk').textContent=r.risk;
+  byId('score').textContent='合計 '+r.total+'点　／　'+(r.decade*10)+'歳代';
+  byId('output').dataset.level=String(r.level);
+  renderPairs('breakdown',r.points.map(([k,n])=>[k,n+'点']));
+  renderPairs('targets',[
+    ['LDL-C',r.ldlGoal+' mg/dL未満'],['non-HDL-C',(r.ldlGoal+30)+' mg/dL未満'],
+    ['HDL-C','40 mg/dL以上'],['TG（空腹時）','150 mg/dL未満'],['TG（随時）','175 mg/dL未満']
+  ]);
+  byId('warning').hidden=+v.ldl<180;
+  if (+v.ldl>=180) byId('warning').textContent='LDL-Cが180 mg/dL以上です。家族性高コレステロール血症の可能性についてもご確認ください。';
+  byId('result').hidden=false;
+}
+function initialize(example) {
+  groups.forEach(group => {group.disabled=example;});
+  inputs.forEach(item=>{item.value=example ? demo[item.id] : '';});
+  byId('sample').hidden=byId('exampleMark').hidden=!example;
+  byId('demo').disabled=example;
+  refresh();
+}
+inputs.forEach(input=>{
+  input.addEventListener('input',refresh);
+  input.addEventListener('change',refresh);
+});
+byId('demo').addEventListener('click',()=>initialize(true));
+byId('reset').addEventListener('click',()=>{initialize(false);byId('age').focus();});
+window.addEventListener('pagehide',()=>initialize(false));
+window.addEventListener('pageshow',()=>initialize(false));
+initialize(false);
+</script>
+</body>
+</html>

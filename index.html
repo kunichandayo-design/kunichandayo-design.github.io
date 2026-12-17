@@ -1,6 +1,293 @@
-<!doctype html>
-<html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
-<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>医療ツール集｜安全点検中</title><style>body{max-width:620px;padding:6vw 24px;margin:auto;font:16px/1.9 system-ui,sans-serif;color:#193f39;background:#faf9f5}h1{font-size:26px}p{background:white;padding:22px;border-top:4px solid #a84026;border-radius:6px}a{color:#065b55}</style></head>
-<body><main><b>医療ツール集　／　安全点検中</b><h1>医療ツール集</h1><p>小児の細粒換算、持続皮下注のレスキュー表示、久山町スコアに不一致が見つかりました。旧版を診療に使用せず、処方・指示へ転記した内容は医師・薬剤師でご確認ください。<br>文書への個人情報入力とAPIキーの入力もお控えください。<br><a href="/Zaitaku-billing-calculator/">在宅算定シミュレータ</a>　<a href="/mbti-test/">性格タイプテスト</a><br>以前から開いている画面は閉じ、最新版を再読み込みしてください。</p><a href="/">医療ツール集へ</a></main></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医療ツール集 — Clinical Tools Library</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  background: #faf8f3;
+  color: #1a2332;
+  min-height: 100vh;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(13,110,99,0.018) 0, transparent 50%),
+    radial-gradient(circle at 85% 75%, rgba(196,184,164,0.04) 0, transparent 50%);
+}
+
+.container { max-width: 760px; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; }
+
+/* ── Hero ────────────────────────────────── */
+.hero {
+  text-align: center;
+  margin-bottom: 4rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 0.5px solid #d8d0c0;
+}
+.hero-ornament {
+  color: #c4b8a4;
+  font-size: 14px;
+  letter-spacing: 0.5em;
+  margin-bottom: 1.5rem;
+  font-family: 'Hiragino Mincho ProN', serif;
+}
+.hero-title {
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Times New Roman', serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: #1a2332;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.08em;
+}
+.hero-subtitle {
+  font-size: 11px;
+  color: #8b7e6b;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-bottom: 1.8rem;
+}
+.hero-desc {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.9;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+/* ── Category ────────────────────────────── */
+.category { margin-bottom: 2.8rem; }
+.category-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1.1rem;
+  font-size: 11px;
+  color: #8b7e6b;
+  letter-spacing: 0.3em;
+  font-weight: 500;
+}
+.category-label::before,
+.category-label::after {
+  content: '';
+  height: 0.5px;
+  background: #d8d0c0;
+  flex: 1;
+}
+.category-num {
+  font-family: 'Hiragino Mincho ProN', serif;
+  color: #c4b8a4;
+  font-size: 13px;
+  letter-spacing: 0;
+  margin-right: 4px;
+}
+
+/* ── Tool grid ───────────────────────────── */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.tool-card {
+  background: white;
+  border: 0.5px solid #e2dcd0;
+  border-radius: 8px;
+  padding: 1.5rem 1.6rem 1.3rem;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: all 0.22s ease;
+  overflow: hidden;
+}
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: #0d6e63;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.tool-card:hover {
+  border-color: #c4b8a4;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(13,110,99,0.08), 0 2px 6px rgba(0,0,0,0.03);
+}
+.tool-card:hover::before {
+  transform: scaleX(1);
+}
+.tool-card:hover .tool-arrow {
+  transform: translateX(5px);
+  color: #0d6e63;
+}
+
+.tool-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+  line-height: 1;
+}
+.tool-title {
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #1a2332;
+  letter-spacing: 0.02em;
+}
+.tool-en {
+  font-size: 10px;
+  color: #c4b8a4;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+.tool-desc {
+  font-size: 12.5px;
+  color: #6b7280;
+  line-height: 1.85;
+  flex: 1;
+  margin-bottom: 16px;
+}
+.tool-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 0.5px solid #f1ede4;
+}
+.tool-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.tool-tag {
+  background: #f5f1e8;
+  color: #8b7e6b;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.tool-tag.ai { background: #f3eafe; color: #6d28d9; }
+.tool-tag.api { background: #fef3c7; color: #92400e; }
+.tool-tag.clinical { background: #e0f2f1; color: #0d6e63; }
+.tool-tag.new {
+  background: #0d6e63;
+  color: white;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.tool-arrow {
+  color: #cbd5e1;
+  font-size: 16px;
+  transition: all 0.22s;
+}
+
+/* ── Footer ──────────────────────────────── */
+.footer {
+  text-align: center;
+  margin-top: 4.5rem;
+  padding-top: 2rem;
+  border-top: 0.5px solid #d8d0c0;
+}
+.footer-ornament {
+  color: #c4b8a4;
+  font-size: 12px;
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.4em;
+  font-family: 'Hiragino Mincho ProN', serif;
+}
+.footer p {
+  margin: 4px 0;
+  font-size: 11px;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+  line-height: 1.8;
+}
+.footer .copy {
+  margin-top: 1.5rem;
+  color: #c4b8a4;
+  font-family: 'Hiragino Mincho ProN', serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+@media (max-width: 600px) {
+  .container { padding: 2.2rem 1rem 3rem; }
+  .hero { margin-bottom: 3rem; padding-bottom: 2rem; }
+  .hero-title { font-size: 24px; letter-spacing: 0.05em; }
+  .hero-subtitle { font-size: 10px; letter-spacing: 0.25em; }
+  .tool-grid { grid-template-columns: 1fr; gap: 10px; }
+  .tool-card { padding: 1.3rem 1.4rem 1.1rem; }
+  .category { margin-bottom: 2.3rem; }
+}
+
+.container{max-width:880px;padding-top:2rem}.hero{margin-bottom:1.6rem;padding-bottom:1.6rem}.hero-ornament{margin-bottom:.6rem}.hero-subtitle{margin-bottom:1rem;color:#685e50}.hero-desc{max-width:670px;font-size:14px;color:#405455}.tool-en{color:#716755}.tool-desc{color:#45585e;font-size:14px}.tool-title{font-size:18px;font-weight:600}.tool-tag{font-size:12px;color:#675d4f}.category-label{color:#665d50;font-weight:bold;font-size:14px;letter-spacing:.12em}.tool-arrow{color:#136e5f}.tool-icon{font-size:24px}.safety{border:1px solid #ecd0b1;background:#fff6e7;border-left:4px solid #ad552d;padding:15px 18px;border-radius:8px;margin:0 0 24px;color:#733d22;font-size:14px;line-height:1.8}.safety p{margin-top:6px}.footer{margin-top:2.2rem}.footer p,.footer .copy{font-size:13px;color:#515d61}a:not(.tool-card){color:#006357;text-underline-offset:.18em}a:focus-visible{outline:3px solid #985d2f;outline-offset:3px}.extra{margin:12px 0 20px;padding:14px;border-top:1px solid #d8d0c0;font-size:14px;color:#4d6061}.extra summary{cursor:pointer;font-weight:bold}.extra p{margin:10px 0}
+@media(max-width:600px){.container{padding-top:20px}.hero{margin-bottom:1rem;padding-bottom:1rem}.hero-ornament{font-size:11px}.hero-subtitle{font-size:10px;letter-spacing:.18em}.tool-card{padding:18px}.safety{font-size:13px}}
+</style></head><body><main class="container">
+<header class="hero"><div class="hero-ornament" aria-hidden="true">✦ ✦ ✦</div>
+<h1 class="hero-title">医療ツール集</h1><div class="hero-subtitle">Clinical Tools Library</div>
+<p class="hero-desc">内科・訪問診療のための計算、照合、文書作成。<br>入力内容はこの画面で処理し、ツールから保存・送信しません。<br>氏名・住所・患者番号など、個人を特定できる情報は入力しないでください。</p></header>
+<aside class="safety"><b>旧版をお使いの方へ　｜　2026年12月17日</b>
+<p>小児の細粒換算、持続皮下注のレスキュー量、久山町スコアに不一致がありました。古い画面は閉じ、処方や指示に転記した場合は、医師・薬剤師で速やかに再確認してください。</p>
+<p>外部AIへの送信と自動保存を停止しました。以前の入力内容やAPIキーが残っている場合があります。<a href="/privacy/">このブラウザの旧データを確認する</a></p></aside>
+<section class="category"><h2 class="category-label"><span><span class="category-num">01</span> 訪問診療・在宅医療</span></h2><div class="tool-grid"><a class="tool-card" href="/houmon-scheduler/"><div class="tool-icon" aria-hidden="true">🏠</div>
+ <h3 class="tool-title">訪問スケジュール</h3><div class="tool-en">Visit schedule</div>
+ <p class="tool-desc">曜日・時刻・訪問区分で一時的に予定を作成。匿名の訪問枠を並べ替え、当日の進み具合と週間予定を確認できます。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">在宅</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a>
+<a class="tool-card" href="/Zaitaku-billing-calculator/"><div class="tool-icon" aria-hidden="true">🧮</div>
+ <h3 class="tool-title">在宅算定シミュレータ</h3><div class="tool-en">Home care billing</div>
+ <p class="tool-desc">令和8年度の機能強化型在支診（病床あり）を想定した試算。届出と個別の算定要件を確認してから使用してください。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">算定</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a>
+<a class="tool-card" href="/medical-doc-ai/"><div class="tool-icon" aria-hidden="true">📝</div>
+ <h3 class="tool-title">診療文書の下書き</h3><div class="tool-en">Clinical documents</div>
+ <p class="tool-desc">訪問看護指示書・診療情報提供書のひな形。入力した内容だけを整理し、空欄は「未確認」として残します。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">院内確認用</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a>
+<a class="tool-card" href="/patient-handout-ai-/"><div class="tool-icon" aria-hidden="true">📖</div>
+ <h3 class="tool-title">患者さん向け説明書</h3><div class="tool-en">Patient handout</div>
+ <p class="tool-desc">病気、治療・お薬、検査、生活の工夫、受診の目安の5種類。記入した文面を確認して印刷できます。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">説明用</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a></div></section><section class="category"><h2 class="category-label"><span><span class="category-num">02</span> 臨床計算・検算</span></h2><div class="tool-grid"><a class="tool-card" href="/hisayama-score/"><div class="tool-icon" aria-hidden="true">💓</div>
+ <h3 class="tool-title">久山町スコア</h3><div class="tool-en">Hisayama score</div>
+ <p class="tool-desc">40〜79歳の一次予防で適用条件を確認し、10年発症リスクと参考目標を表示。学会の2022年版に沿って採点します。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">脂質管理</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a>
+<a class="tool-card" href="/pediatric-drug-calc/"><div class="tool-icon" aria-hidden="true">💊</div>
+ <h3 class="tool-title">小児薬の用量・製剤量の検算</h3><div class="tool-en">Pediatric dose check</div>
+ <p class="tool-desc">4成分7製剤に対応。医師が決めた用量と実測体重に基づき、成分量と製剤量を1回・1日に分けて確認します。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">小児</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a>
+<a class="tool-card" href="/opioid-converter/"><div class="tool-icon" aria-hidden="true">🔄</div>
+ <h3 class="tool-title">オピオイド換算・持続皮下注の検算</h3><div class="tool-en">Opioid conversion</div>
+ <p class="tool-desc">経口モルヒネ基準の理論換算と、確定したポンプ設定の検算。投与指示の自動生成は停止しています。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">緩和ケア</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a></div></section>
+<details class="extra"><summary>診療以外のツール　／　自己理解・振り返り</summary>
+<p>回答の提出はできません。診療や採用の合否判定には使用しないでください。</p>
+<div class="tool-grid"><a class="tool-card" href="/mbti-test/"><div class="tool-icon" aria-hidden="true">🧠</div>
+ <h3 class="tool-title">性格タイプテスト</h3><div class="tool-en">Personality</div>
+ <p class="tool-desc">質問への回答から性格の傾向を振り返ります。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">自己理解</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a><a class="tool-card" href="/aptitude-test/"><div class="tool-icon" aria-hidden="true">📋</div>
+ <h3 class="tool-title">職場での行動チェック</h3><div class="tool-en">Work habits</div>
+ <p class="tool-desc">30問の回答を画面だけで集計します。旧採用テストの個人情報入力と外部送信は停止しました。</p><div class="tool-footer"><div class="tool-tags">
+ <span class="tool-tag clinical">振り返り</span><span class="tool-tag">保存・送信なし</span>
+ </div><span class="tool-arrow" aria-hidden="true">→</span></div></a></div></details>
+<footer class="footer"><p>各ツールの対象範囲と原典をご確認ください。計算結果は医療者による照合用です。</p>
+<p>外部資料を開くと参照先に接続します。サイト閲覧時の通信や、印刷・コピーした内容の管理にもご注意ください。</p>
+<p><a href="/privacy/">旧版の保存データ管理</a></p><p class="copy">© 2026 · KUNICHAN</p></footer></main></body></html>

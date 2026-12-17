@@ -1,0 +1,72 @@
+<!doctype html><html lang="ja"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a5ThCB5HtXHYBvzMrlUqw7Hf/AiaTMGX3aTQM5PuD0c='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧版の保存データを確認｜医療ツール集</title><style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f7f7f2;font:15px/1.78 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:#203b37;overflow-wrap:anywhere}main{max-width:900px;margin:auto;padding:20px clamp(15px,4vw,36px) 48px}nav,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{font-size:13px;color:#3b655d;border-bottom:1px solid #c7d6cc;padding:0 0 14px}nav a{font-weight:bold;text-decoration:none}a{color:#006359;text-underline-offset:3px}h1{font:600 clamp(24px,4.5vw,34px)/1.55 "Hiragino Mincho ProN","Yu Mincho",serif;margin:21px 0 4px}h2{font-size:19px;margin:0 0 10px}p{margin:6px 0}small,.sub,footer{font-size:13px;color:#49675f}.notice{background:#fcf0de;color:#754319;padding:12px 16px;border-left:3px solid #be7133;border-radius:5px;margin:17px 0;font-size:14px}section,.card{margin:15px 0;padding:clamp(15px,3vw,24px);border:1px solid #dce4dd;border-radius:13px;background:#fff}label{display:block;font-size:14px;font-weight:550}input,select,textarea,button{font:inherit;color:inherit;border:1px solid #b6cdc4;border-radius:8px;padding:9px 12px;background:#fff;max-width:100%;min-height:44px}textarea,select,input:not([type=checkbox],[type=radio]){width:100%;display:block;margin-top:4px;font-size:16px}textarea{resize:vertical;font-weight:400}input:is([type=checkbox],[type=radio]){min-height:0;width:18px;height:18px;accent-color:#086759;vertical-align:middle;margin-right:6px}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#e7f0ec}.primary,button[aria-pressed=true]{background:#086759;color:#fff;border-color:#086759}button:disabled{opacity:.52;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}.bar{justify-content:flex-start;margin:12px 0 8px}.bar button{flex:1;white-space:nowrap}pre{font-family:inherit;white-space:pre-wrap;word-break:break-word;margin:0;padding:16px 0;border-top:1px solid #e8efea}footer{border-top:1px solid #c7d6cc;margin-top:27px;padding-top:12px}:focus-visible{outline:3px solid #ce803c;outline-offset:3px}[hidden]{display:none!important}#status{color:#81401b;font-weight:500}dialog{max-width:min(420px,92vw);border:1px solid #c6d7cc;color:#193a34;border-radius:14px;padding:20px}dialog::backdrop{background:#17362f66}@media(max-width:610px){.grid{grid-template-columns:1fr}.bar button{padding:9px 8px;font-size:13px}body{font-size:14px}nav{font-size:12px}}@media print{body{background:white}nav,.notice,footer,.noprint,button,dialog{display:none!important}main{padding:0}section{border:none;padding:0}}
+label{padding:12px 0;border-bottom:1px solid #d9e3de}#remove{color:#962f17}</style></head>
+<body><main><nav><a href="/">← 医療ツール集</a><span>旧版のデータ管理</span></nav>
+<h1>旧版の保存データを確認</h1><p class="sub">2026年12月の更新前にこのサイトをお使いの方へ</p>
+
+<div class="notice"><b>以前の画面をすべて閉じてから操作してください。</b><br>このブラウザに旧版が残した項目の有無だけを調べます。保存内容を画面に表示したり、外部へ送信したりしません。</div>
+<section><h2>このブラウザに残っている項目</h2><div id="list"></div>
+<p id="status" role="status"></p>
+<div class="bar"><button id="refresh">再確認</button><button id="review" disabled>選択した項目の削除へ</button></div>
+<noscript>確認にはJavaScriptが必要です。</noscript></section>
+<section><h2>削除の前に</h2><ul><li>必要な診療記録や証跡の保全について、施設の管理者にご確認ください。削除した項目は元に戻せません。</li><li>ここで削除できるのは、この端末の現在のブラウザ・プロファイルにある当サイト旧版の保存分です。ほかの端末やブラウザにも同じ確認が必要です。</li><li>外部サービスへの過去の送信内容、印刷物、クリップボードは削除できません。APIキーのブラウザ保存分を削除しても、キー自体は失効しません。漏えいが疑われる場合は管理者と利用履歴を確認し、提供元で失効・再発行してください。</li></ul></section>
+<dialog id="confirm"><h2>削除すると元には戻せません</h2><p id="which"></p><label><input id="agreed" type="checkbox" autocomplete="off">必要な記録を保全し、対象を確認しました</label>
+<div class="bar"><button id="cancel">キャンセル</button><button id="remove" disabled>選択分のみ削除</button></div></dialog>
+
+<footer><a href="/privacy/">旧版のブラウザ保存データの確認・削除</a>　｜　公開版 2026.12.17</footer>
+</main><script>
+'use strict';
+const kinds=[
+ ['AI用のAPIキー（ブラウザ保存分）',['mdoc_api_key']],
+ ['診療文書の下書き・入力内容',['mdoc_form_v1']],
+ ['患者さん向け説明書の入力内容',['pteach_form_v1']],
+ ['訪問の患者リスト・訪問メモ・訪問済みの記録・訪問順',['vd2_pts','vd2_notes','vd2_vis','vd2_ord']]
+];
+const el=id=>document.getElementById(id);
+const entries=()=>Array.from(el('list').querySelectorAll('input:checked')).map(box=>kinds[Number(box.value)]);
+const update=()=>{el('review').disabled=entries().length===0};
+let pending=[];
+function inspect(){
+ if(el('confirm').open)el('confirm').close();
+ pending=[];el('agreed').checked=false;el('remove').disabled=true;
+ el('list').replaceChildren();el('status').textContent='';
+ try{
+  let count=0;
+  kinds.forEach(([title,keys],i)=>{
+   const exists=keys.some(key=>Object.prototype.hasOwnProperty.call(window.localStorage,key));
+   if(exists)count++;
+   const label=document.createElement('label'),box=document.createElement('input');
+   box.type='checkbox';box.autocomplete='off';box.value=String(i);box.disabled=!exists;
+   label.append(box,document.createTextNode(title+'　／　'+(exists?'保存あり':'なし')));
+   el('list').append(label);
+  });
+  el('status').textContent=count?'削除する場合は、該当項目を選んでください。':'このブラウザに対象の保存データはありません。';
+ }catch{el('list').replaceChildren();el('status').textContent='このブラウザの保存領域を確認できませんでした。記録の有無は不明です。'}
+ update();
+}
+el('list').addEventListener('change',update);
+el('refresh').addEventListener('click',inspect);
+el('review').addEventListener('click',()=>{
+ pending=entries();if(!pending.length)return;
+ el('which').textContent=pending.map(x=>x[0]).join('、');
+ el('agreed').checked=false;el('remove').disabled=true;el('confirm').showModal();
+});
+el('cancel').addEventListener('click',()=>{pending=[];el('confirm').close()});
+el('agreed').addEventListener('change',()=>el('remove').disabled=!el('agreed').checked);
+el('remove').addEventListener('click',()=>{
+ if(!el('confirm').open||!el('agreed').checked||!pending.length)return;
+ const keys=pending.flatMap(p=>p[1]);
+ try{
+  keys.forEach(k=>window.localStorage.removeItem(k));
+  const left=keys.some(k=>Object.prototype.hasOwnProperty.call(window.localStorage,k));
+  inspect();el('status').textContent=left?'未削除の項目があります。再確認してください。':'選択した項目をこのブラウザから削除しました。';
+ }catch{inspect();el('status').textContent='削除結果を確認できません。再確認してください。'}
+});
+window.addEventListener('pageshow',inspect);
+window.addEventListener('storage',inspect);
+inspect();
+</script></body></html>
