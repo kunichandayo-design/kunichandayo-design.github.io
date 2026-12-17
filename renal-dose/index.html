@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ij50htJ+FA6FERhmwafNivfjUqDTXONPXqsa8c4Gfno='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v6SiKv6/YhRh0gGNEgJuGvIQdx9/yVUneknb2Wbjolo='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>腎機能別の薬剤用量チェック｜医療ツール集</title><style>
@@ -32,9 +32,19 @@ h3{font-size:17px;margin:14px 0 6px}
 .printmessage{display:none}
 @media(max-width:750px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label:nth-child(3){grid-column:1/-1}.metrics{grid-template-columns:1fr}.metrics>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 12px}.metrics strong{grid-column:2;grid-row:1/3;max-width:145px}.metrics small{grid-column:1;grid-row:2}.grid{grid-template-columns:1fr}.row{gap:6px}.source{font-size:13px}h2{font-size:17px}h1{font-size:clamp(21px,5.7vw,28px)}.note,.danger,.reference{padding:12px}}
 @media print{main>*{display:none!important}main>.printmessage{display:block!important}}
+#instruction{white-space:pre-line}
+#guide{font-weight:600}
+#matches{margin:6px 0 12px}
+#potassiumBox{max-width:390px;margin-top:14px}
+#separate{margin:10px 0}
+.filter{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.filter button{height:49px}
+#drug:disabled{background:#f6f7f6}
+@media(max-width:480px){.filter{grid-template-columns:minmax(0,1fr)}.filter button{justify-self:end;min-height:38px;height:auto;padding:6px 10px}#drug,#method{padding-left:7px}}
+#specificGate{margin-bottom:-5px}
 </style></head>
 <body><main><nav><a href="/">← 医療ツール集</a><span>入力内容の保存・送信なし</span></nav>
-<h1>腎機能別の薬剤用量チェック</h1><p class="sub">日本人のeGFRとCockcroft–Gault式の推算CCrを計算し、薬ごとの電子添文と処方内容を照合できます。</p>
+<h1>腎機能別の薬剤用量チェック</h1><p class="sub">日本人のeGFRとCockcroft–Gault式の推算CCrを計算し、外来・訪問診療で使う23製品群の処方量や投与間隔を電子添文と照合できます。</p>
 <div class="notice"><b>医療者向け・日本人成人の検算用</b><br>急性腎障害や腎機能の変動、透析、妊娠、脱水、著しい筋肉量の偏り、長期臥床、切断・浮腫などがある場合は対象外です。氏名・患者番号は入力しないでください。</div>
 <section aria-labelledby="a">
 <div class="row"><h2 id="a"><span class="step">1</span>腎機能を計算</h2><button id="reset" type="button">全消去</button></div>
@@ -64,19 +74,27 @@ h3{font-size:17px;margin:14px 0 6px}
 </section>
 <section aria-labelledby="b">
 <h2 id="b"><span class="step">2</span>薬剤ごとの基準を確認</h2>
-<label>製品と対象疾患<select id="drug" autocomplete="off"><option value="">薬剤を選択（7製品群）</option></select></label>
+<div class="filter">
+<label>薬を絞り込む <small>任意</small><input type="search" id="search" maxlength="80" placeholder="商品名・一般名・疾患名など" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-controls="drug"></label>
+<button type="button" id="clearSearch" disabled>絞り込み解除</button></div>
+<p class="sub" id="matches" role="status"></p>
+<label>製品と対象疾患<select id="drug" autocomplete="off"><option value="">製品と対象疾患を選択</option></select></label>
 <p class="sub" id="guide">薬剤を選ぶと対象疾患、使用する指標と電子添文を確認できます。</p>
 <div id="about" hidden>
 <p id="note"></p><p><a class="source" id="source" rel="noopener noreferrer" target="_blank">PMDA 電子添文</a></p>
+<label id="potassiumBox" hidden>開始前の血清K（mEq/L）<input id="potassium" inputmode="decimal" autocomplete="off" placeholder="直近の検査値を入力"><small>開始前の測定値が不明な場合は照合できません。</small></label>
 <div id="methodArea" hidden>
+<p class="notice" id="separate" hidden>この薬では、開発時のCr測定法がJaffé法と推定されています。薬剤に合わせて別途確認したCCrを入力してください。上の推算CCrの自動適用はできません。</p>
 <label>この薬のCCrをどのように確認しましたか？
-<select id="method" autocomplete="off"><option value="">未確認（照合しない）</option><option value="cg">酵素法の推算CCrをこの薬に使用できると確認済み</option><option value="own">薬剤に合わせて別途確認したCCrを入力</option></select></label>
+<select id="method" autocomplete="off"><option value="">未確認（照合しない）</option><option id="cg" value="cg">酵素法の推算CCrをこの薬に使用できると確認済み</option><option value="own">薬剤に合わせて別途確認したCCrを入力</option></select></label>
 <p class="sub">開発時のCr測定法には違いがあります。採用できる指標が不明なら照合を保留してください。</p>
 <label id="ownBox" hidden>別途確認したCCr（mL/min）<input id="own" inputmode="decimal" autocomplete="off" placeholder="個別のCCrのみ"><small>eGFRや1.73 m²補正値は使用不可。画面の推算CCrと区分が異なる場合は照合を保留します。</small></label>
 </div>
 </div>
+<p id="risk" class="danger" hidden role="alert"></p>
 <p id="needs" class="sub">先に腎機能を計算してください。</p>
 <div id="gate" hidden>
+<label id="specificGate" class="gate" hidden><input type="checkbox" id="specific" autocomplete="off"><span id="specificText"></span></label>
 <label class="gate"><input type="checkbox" id="verified" autocomplete="off">対象製剤・疾患、適用する腎機能指標、他の禁忌と併用薬を確認しました</label>
 <button class="primary wide" id="lookup">電子添文の該当区分を表示</button></div>
 <p id="rxerror" role="alert"></p>
@@ -105,12 +123,13 @@ h3{font-size:17px;margin:14px 0 6px}
 <li>体表面積（Du Bois式、m²）＝ 0.007184 × 体重（kg）<sup>0.425</sup> × 身長（cm）<sup>0.725</sup>。個別化eGFR ＝ 標準化eGFR × 体表面積 ÷ 1.73。</li>
 <li>推算CCr（Cockcroft–Gault式、mL/min）＝（140 − 年齢）× 実測体重（kg）÷（72 × 血清Cr）。女性はさらに × 0.85。</li></ul>
 <p>実測体重を使用するため、本画面では薬剤の照合をBMI 18.5以上25未満の範囲に限定します。体格や筋肉量による推算誤差に注意し、必要時は実測やシスタチンC等による評価を検討してください。数値だけでCKDの診断はできません。</p>
-<p>メトグルコ・マリゼブは標準化eGFR、タリージェは酵素法による推算CCrを使用します。他の4製品群は、医療者が当該薬のCCrの評価方法を確認してから照合してください。指標・単位は製品ごとに異なります。</p>
+<p>メトグルコ、マリゼブ、ツイミーグ、フォシーガ、ケレンディア、ベタニスは標準化eGFR、タリージェは酵素法での推算CCrを使います。他の製品では、薬剤に合わせてCCrの評価方法を確認してください。ガスター、ザイザル、バクタは別途確認したCCrの入力が必要です。</p>
+<p>投与量の照合は表示した製品と適応に限ります。電子添文の整数表記の区分間にある小数値や、入力したCCrと画面の推算CCrで区分が異なるときは照合を保留します。この画面での保留だけで禁忌と判断しないでください。</p>
 <p>日本腎臓学会『CKD診療ガイド2024』第1章・第12章（82〜84頁）、日本腎臓病薬物療法学会の<a href="https://www.jsnp.org/egfr/" target="_blank" rel="noopener noreferrer">腎機能評価</a>と<a href="https://jsnp.org/files/dosage_recommendations_39_202606.pdf" target="_blank" rel="noopener noreferrer">薬剤ごとの指標に関する資料</a>を参照。個々の用量はPMDAの電子添文で確認しました。</p>
 <p>参照日 2026年12月17日。製品別の確認版は各選択欄に表示します。常に<a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/" target="_blank" rel="noopener noreferrer">最新の電子添文</a>をご確認ください。</p></details>
 <div class="printmessage">この検算画面は投与指示や処方用の印刷には対応していません。</div>
 
-<footer><a href="/privacy/">旧版のブラウザ保存データの確認・削除</a>　｜　公開版 2026.12.17</footer>
+<footer><a href="/privacy/">旧版のブラウザ保存データの確認・削除</a>　｜　公開版 2026.12.17　23製品群</footer>
 </main><script>'use strict';
 // Integer inputs for the linear formulas avoid a last-bit error at exact cutoffs.
 function readNumber(value,name,min,max,precision){
@@ -147,7 +166,7 @@ const definitions={
   note:'初期と有効用量を区別。低用量から開始し、忍容性・効果を確認。増量間隔、めまい・傾眠・転倒、運転禁止の説明を確認。'},
  sita:{label:'ジャヌビア錠（シタグリプチン）',use:'2型糖尿病',unit:'CCr',thresholds:[30,50],
   ref:'170050_3969010F1034_2_36#page=1',section:'6・7.1',edition:'2026年6月 第5版',
-  note:'単剤の規格のみ。増量は効果不十分時に経過を確認。低血糖を起こし得る併用薬にも注意。'},
+  note:'グラクティブと同成分です。単剤の規格のみ。増量は効果不十分時に経過を確認。低血糖を起こし得る併用薬にも注意。'},
  flu:{label:'タミフルカプセル75（オセルタミビル）',use:'A・B型インフルエンザの治療',unit:'CCr',thresholds:[10,30],
   ref:'450045_6250021M1027_1_40#page=1',section:'6・7.1・7.4',edition:'2024年10月 第2版',
   note:'発症から2日以内に開始する成人の治療のみ。予防投与、ドライシロップは対象外。発熱時の脱水・腎機能変化に注意。'},
@@ -167,6 +186,143 @@ function display(v,precision=2){
  }
  return String(v);
 }
+// Renal-dose references for selected adult oral formulations.
+const expanded={
+ preg:{label:'リリカカプセル・OD錠（プレガバリン）',use:'神経障害性疼痛',unit:'CCr',thresholds:[15,30,60],ref:'671450_1190017F1029_3_08#page=2',section:'6・7.1〜7.2',edition:'2026年10月 第9版',note:'線維筋痛症・漸増途中は対象外。初期量、維持量、最高量を区別。少量から開始し、傾眠、転倒、呼吸抑制、オピオイド等の併用に注意。急な中止を避けます。'},
+ mem:{label:'メマリー錠・OD錠（メマンチン）',use:'中等度・高度アルツハイマー型認知症',unit:'CCr',thresholds:[30],ref:'430574_1190018F1023_1_19#page=2',section:'6・7.1〜7.3・9.2',edition:'2020年6月 第2版',note:'症状の進行抑制。家族等の管理下で、開始と維持を区別。増量途中は対象外。めまい・傾眠や転倒に注意。'},
+ gas:{label:'ガスター錠（ファモチジン）',use:'胃・十二指腸潰瘍／逆流性食道炎',unit:'CCr',thresholds:[30,60],separate:true,ref:'171911_2325003F1024_2_05#page=1',section:'6・7.1・9.2',edition:'2026年9月 第3版',note:'成人の1回20 mg・1日2回の用法を基準とした調節のみ。胃炎の用法や40 mg就寝前の用法、注射は対象外。'},
+ xyz:{label:'ザイザル錠（レボセチリジン）',use:'アレルギー性鼻炎／蕁麻疹',unit:'CCr',thresholds:[10,29,30,49,50,79,80],separate:true,ref:'340278_4490028F1027_1_11#page=1',section:'2.2・6・7.1〜7.2',edition:'2025年8月 第2版',note:'就寝前。高齢者は低用量から慎重に。眠気と運転禁止の説明を確認。ジルテックとは用量・間隔が異なります。'},
+ cet:{label:'ジルテック錠（セチリジン）',use:'アレルギー性鼻炎／蕁麻疹',unit:'CCr',thresholds:[10,29,30,49,50,79,80],ref:'820110_4490020F1020_2_25#page=1',section:'2.2・6・7.1〜7.3',edition:'2025年4月 第2版',note:'就寝前。高齢者・肝機能障害では低用量開始など個別に検討。眠気と運転禁止の説明を確認。ザイザルとは用量・間隔が異なります。'},
+ bet:{label:'ベタニス錠（ミラベグロン）',use:'過活動膀胱・開始時',unit:'標準化eGFR',thresholds:[15,29,30],ref:'800126_2590014F1021_1_14#page=1',section:'1・2・6・7・9.2',edition:'2026年11月 第3版',note:'肝障害のない成人の開始用量のみ。重篤な心疾患、妊娠の可能性、授乳中、フレカイニド・プロパフェノン等の併用禁忌を確認。生殖可能な年齢では投与をできる限り避け、血圧と尿閉に注意。',confirm:'肝障害がなく、重篤な心疾患や併用禁忌などを除外した開始時の照合です。'},
+ fci:{label:'ファムビル錠250 mg（ファムシクロビル）',use:'帯状疱疹',unit:'CCr',thresholds:[20,39,40,59,60],ref:'100898_6250031F1021_1_23#page=1',section:'6・7.1・7.9〜7.10',edition:'2026年4月 第5版',note:'帯状疱疹のみ。皮疹出現後5日以内の開始が望ましく、原則7日間。単純疱疹・再発時の短期用法は対象外。腎機能変化、意識障害等に注意。'},
+ hsv:{label:'バルトレックス錠500（バラシクロビル）',use:'単純疱疹の治療',unit:'CCr',thresholds:[10,29,30,49,50],ref:'340278_6250019F1020_1_22#page=1',section:'6・7.2・7.3',edition:'2026年2月 第3版',note:'単純疱疹の成人治療のみ。帯状疱疹、発症抑制・再発抑制は別用法です。脱水、腎機能変動、精神神経症状に注意。'},
+ st:{label:'バクタ配合錠（ST合剤）',use:'複雑性膀胱炎・通常錠のみ',unit:'CCr',thresholds:[15,30],separate:true,ref:'343018_6290100D1088_2_09#page=1',section:'1・2・4・5.1・6・7.1',edition:'2026年6月 第7版',note:'1錠中スルファメトキサゾール400 mg・トリメトプリム80 mg。ミニ錠、顆粒、単純性膀胱炎、ニューモシスチス肺炎は対象外。G6PD欠乏やサルファ剤過敏等の禁忌、血液障害、ショック、高K血症、併用薬、血算・腎機能を確認。',confirm:'ST合剤に感性で他剤に耐性の菌による複雑性膀胱炎で他剤が無効または使用不可。通常の配合錠を確認しました。'},
+ twi:{label:'ツイミーグ錠（イメグリミン）',use:'2型糖尿病',unit:'標準化eGFR',thresholds:[10,15,45],ref:'400093_3969026F1027_1_07#page=1',section:'6・7・8.1・9.2',edition:'2026年1月 第6版',note:'腎機能を定期的に確認し、消化器症状や脱水に注意。eGFR 15未満では頻回の腎機能評価が必要です。'},
+ tre:{label:'ザファテック錠（トレラグリプチン）',use:'2型糖尿病・週1回',unit:'CCr',thresholds:[30,50],ref:'470310_3969024F1028_2_02#page=1',section:'6・7.1〜7.2',edition:'2025年10月 第4版',note:'週1回製剤。同じ曜日に服用し、同日中に2回分を服用しないよう説明を確認。低血糖に注意。'},
+ gra:{label:'グラクティブ錠（シタグリプチン）',use:'2型糖尿病',unit:'CCr',thresholds:[30,50],ref:'180188_3969010F1026_1_37#page=1',section:'6・7.1',edition:'2026年10月 第7版',note:'ジャヌビアと同じ成分です。重複を確認し、増量の経緯と低血糖を起こし得る併用薬に注意。'},
+ alo:{label:'ネシーナ錠（アログリプチン）',use:'2型糖尿病',unit:'CCr',thresholds:[30,50],ref:'470310_3969012F1025_2_02#page=1',section:'6・7',edition:'2025年10月 第4版',note:'単剤のみ。配合剤への読み替えはできません。低血糖を起こし得る併用薬に注意。'},
+ dapa:{label:'フォシーガ錠（ダパグリフロジン）',use:'慢性腎臓病（CKD）',unit:'標準化eGFR',thresholds:[25],ref:'670227_3969019F1027_2_17#page=1',section:'4・5.6〜5.7・6・7.3・8',edition:'2025年4月 第7版',note:'CKDに対する用法のみ。血糖改善・心不全のみを目的とする処方は対象外。脱水、ケトアシドーシス、尿路感染、食事摂取不良・手術予定等を確認。',confirm:'CKDへの処方です。1型糖尿病・末期腎不全・透析を除外し、全身状態を確認しました。'},
+ fin:{label:'ケレンディア錠（フィネレノン）',use:'2型糖尿病合併CKD・新規開始',unit:'標準化eGFR',thresholds:[25,60],ref:'630004_2190044F1020_1_08#page=1',section:'2・4・5・6・7・8.3・9.1',edition:'2026年3月 第8版',note:'慢性心不全の用法や再開・増量は対象外。ACE阻害薬・ARBの使用状況、強いCYP3A阻害薬等の併用禁忌、重度肝障害、アジソン病等を確認。開始時の血清Kが5.5 mEq/Lを超える場合は禁忌。',confirm:'2型糖尿病を合併するCKDで新規開始。血清Kの値と採血時期を確認済み。末期腎不全・透析を除外し、ACE阻害薬またはARBを使用中か、これらが不適と確認しました。'},
+ api:{label:'エリキュース錠（アピキサバン）',use:'非弁膜症性心房細動',unit:'CCr',thresholds:[15,50],ref:'670605_3339004F1029_1_22#page=1',section:'1・2.4・6・7.1・9.2',edition:'2026年3月 第9版',note:'非弁膜症性心房細動での脳卒中・全身性塞栓症の発症抑制のみ。CCrと、年齢・実測体重・血清Crの減量条件を別々に照合。出血の有無や相互作用を必ず確認。',confirm:'非弁膜症性心房細動の適応で、静脈血栓塞栓症の治療・再発抑制を除外し、出血リスク・肝障害・相互作用・休薬や切替の有無を確認しました。'},
+ riv:{label:'イグザレルト錠（リバーロキサバン）',use:'非弁膜症性心房細動',unit:'CCr',thresholds:[15,29,30,49,50],ref:'630004_3339003F1024_1_29#page=2',section:'1・2・6・7.1〜7.2・9.2',edition:'2026年10月 第11版',note:'成人の非弁膜症性心房細動での脳卒中・全身性塞栓症の発症抑制のみ。食後。出血リスク・肝障害・併用禁忌を確認。',confirm:'成人の非弁膜症性心房細動に限定し、静脈血栓塞栓症等を除外。出血・併用薬・休薬や切替の有無を確認しました。'}
+};
+Object.assign(definitions,expanded);
+const groups={
+ '痛み・認知症':['preg','miro','mem'],
+ '胃腸・アレルギー・排尿':['gas','xyz','cet','bet'],
+ '感染症':['levo','st','flu','fci','val','hsv'],
+ '腎臓病・糖尿病':['dapa','fin','met','twi','sita','gra','alo','mari','tre'],
+ '抗凝固（非弁膜症性心房細動）':['api','riv']
+};
+const schedules={'1':'1日1回','2':'1日2回','3':'1日3回','8':'8時間ごと','12':'12時間ごと','24':'24時間ごと',q2d:'2日に1回',q3d:'3日に1回',twiceweek:'週2回（3〜4日に1回）',weekly:'週1回'};
+const stagesLabel={start:'初期用量',maintenance:'維持量',max:'最高投与量'};
+function extraBand(k,v){
+ switch(k){
+ case 'preg':return v<15?0:v<30?1:v<60?2:3;
+ case 'gas':return v<=30?0:v<60?1:2;
+ case 'mem':return v<30?0:1;
+ case 'xyz':case 'cet':return v<10?0:v<=29?1:v<30?-1:v<=49?2:v<50?-1:v<=79?3:v<80?-1:4;
+ case 'bet':return v<15?0:v<=29?1:v<30?-1:2;
+ case 'hsv':return band('val',v);
+ case 'fci':return v<20?0:v<=39?1:v<40?-1:v<=59?2:v<60?-1:3;
+ case 'st':return v<15?0:v<=30?1:2;
+ case 'twi':return v<10?0:v<15?1:v<45?2:3;
+ case 'tre':case 'alo':case 'gra':return band('sita',v);
+ case 'dapa':return v<25?0:1;
+ case 'fin':return v<25?0:v<60?1:2;
+ case 'api':return v<15?0:v<=50?1:2;
+ case 'riv':return v<15?0:v<=29?1:v<30?-1:v<=49?2:v<50?-1:3;
+ default:throw Error('薬剤を選択してください。');
+ }
+}
+
+
+function additionalReference(k,v,patient={}){
+ const i=band(k,v);
+ const item=(range,summary,detail,rest={})=>({k,i,range,summary,detail,...rest});
+ const hold=(range,summary,detail)=>item(range,summary,detail,{block:true});
+ if(i<0)return hold('整数表記の境界','用量の照合を保留','電子添文の整数範囲の間にある小数値です。上や下の区分に丸めず、医師・薬剤師で評価してください。');
+ const match=(range,amount,frequency,detail,warn=false)=>item(range,'1回 '+amount+' mg、'+schedules[frequency],detail,{plans:{'':[[amount,String(frequency)]]},warn});
+ const triple=['30 未満','30 以上 50 未満','50 以上'];
+ switch(k){
+ case 'preg':{
+  const start=[[[25,1]],[[25,1],[25,2],[50,1]],[[25,3],[75,1]],[[75,2]]][i];
+  const maintenance=[[[25,1],[50,1]],[[75,1]],[[50,3],[75,2]],[[150,2]]][i];
+  const max=[[[75,1]],[[75,2],[150,1]],[[100,3],[150,2]],[[300,2]]][i];
+  const show=xs=>xs.map(([a,f])=>'1回'+a+' mgを1日'+f+'回').join(' または ');
+  return item(['15 未満','15 以上 30 未満','30 以上 60 未満','60 以上'][i],
+   '初期　'+show(start),'維持　'+show(maintenance)+'\n最高　'+show(max)+'\n各段階の選択肢は併用しません。最高投与量は目標量ではありません。',{plans:{start,maintenance,max}});
+ }
+ case 'mem':{
+  const amount=i?20:10;
+  return item(i?'30 以上':'30 未満','開始は1回5 mg、1日1回','維持は1回'+amount+' mg、1日1回。通常は1週間ごとに5 mgずつ増量。移行中の用量は別途確認。',{plans:{start:[[5,1]],maintenance:[[amount,1]]}});
+ }
+ case 'gas':{
+  const pairs=[[[20,'q2d'],[20,'q3d'],[10,1]],[[20,1],[10,2]],[[20,2]]][i];
+  return item(['30 以下','30 超 60 未満','60 以上'][i],
+   ['1回20 mgを2〜3日に1回、または1回10 mgを1日1回','1回20 mgを1日1回、または1回10 mgを1日2回','1回20 mgを1日2回'][i],
+   '20 mgを1日2回とする用法からの調節です。用法が複数ある場合は、いずれか一つを照合します。',{plans:{'':pairs}});
+ }
+ case 'xyz':case 'cet':{
+  if(!i)return hold('10 未満','禁忌','高度の腎機能障害に該当します。処方医・薬剤師に確認してください。');
+  const xyz=k==='xyz';
+  return match(['','10〜29','30〜49','50〜79','80 以上'][i],xyz?(i===4?5:2.5):(i>=3?10:5),
+   xyz?['','twiceweek','q2d','1','1'][i]:(i===1?'q2d':'1'),'就寝前の目安。高齢者の開始量など、個別調整は別途確認してください。');
+ }
+ case 'bet':
+  if(!i)return hold('15 未満','開始量の照合を保留','本画面の開始用量の対象外です。原典と処方の適否を確認してください。');
+  return match(i===1?'15〜29':'30 以上',i===1?25:50,1,'食後。開始量のみです。肝機能、血圧、残尿や尿閉のリスクを確認してください。');
+ case 'hsv':return match(['10 未満','10〜29','30〜49','50 以上'][i],500,i<2?24:12,'単純疱疹の治療用の間隔です。再発抑制には使えません。');
+ case 'fci':return match(['20 未満','20〜39','40〜59','60 以上'][i],i===0?250:500,[1,1,2,3][i],'帯状疱疹の用法です。投与日数と開始時期も確認してください。');
+ case 'st':
+  if(!i)return hold('15 未満','投与しないことが望ましい','用量の照合を停止しました。処方医・薬剤師に確認してください。');
+  return item(i===1?'15 以上 30 以下':'30 超','通常の配合錠で1日合計 '+(i===1?2:4)+' 錠を2回に分割',
+   (i===1?'電子添文の通常量の半量です。':'通常量です。')+'ミニ配合錠・顆粒には換算しません。',{plans:{'':[[i===1?2:4,2]]},warn:true});
+ case 'twi':
+  if(!i)return hold('10 未満','投与は推奨されません','用量の照合を停止しました。透析中も対象外です。');
+  return match(['','10 以上 15 未満','15 以上 45 未満','45 以上'][i],i===3?1000:500,i===1?1:2,
+   i===1?'有益性が危険性を上回ると判断した場合のみ。頻回に腎機能を確認してください。':'朝・夕の用法です。腎機能の変化を確認してください。',i===1);
+ case 'tre':return match(triple[i],[25,50,100][i],'weekly','毎週同じ曜日に服用。同じ日に2回分を服用しないよう確認してください。');
+ case 'alo':return match(triple[i],[6.25,12.5,25][i],1,'単剤の用法です。含量の取り違えやDPP-4阻害薬の重複に注意してください。');
+ case 'gra':return {...reference('sita',v),k};
+ case 'dapa':
+  if(!i)return hold('25 未満','投与の必要性を慎重に判断','CKDでの有効性や腎機能悪化の可能性を個別に評価するため、用量照合を保留します。');
+  return match('25 以上',10,1,'CKDへの用法のみ。血糖改善を目的とする用法に流用できません。');
+ case 'fin':{
+  const K=patient?.potassium;
+  const range=['25 未満','25 以上 60 未満','60 以上'][i];
+  if(!Number.isFinite(K)||K<=0)throw Error('新規開始前の血清K（mEq/L）を確認してください。');
+  if(K>5.5)return hold(range,'開始時の血清Kが5.5 mEq/Lを超えるため禁忌','処方医・薬剤師に確認してください。');
+  if(K>4.8)return hold(range,'血清Kが4.8 mEq/Lを超えるため照合を保留','原則として開始する範囲を超えます。適否、血清Kの追加測定と観察計画を個別に確認してください。');
+  if(i===0)return hold(range,'CKDでの開始は慎重な判断が必要','リスクとベネフィットを個別に評価するため照合を保留します。');
+  return match(range,i===1?10:20,1,'新規開始時のみ。20 mg投与時に10 mg錠を使用できません。開始4週後に血清K・eGFRを測定し、その後も定期的に確認してください。');
+ }
+ case 'api':case 'riv':{
+  if(!i)return hold('15 未満','禁忌','非弁膜症性心房細動での腎不全の禁忌に該当します。処方医・薬剤師で確認してください。');
+  if(k==='riv'){
+   return match(['','15〜29','30〜49','50 以上'][i],i===3?15:10,1,
+    (i===1?'第Ⅲ相試験の対象外。投与の適否を慎重に検討し、投与すると判断した場合の用法です。\n':'')+'食後。出血徴候、肝機能、禁忌と併用薬に注意。',i===1);
+  }
+  const {age,weight,cr}=patient||{};
+  if(!Number.isInteger(age)||age<18||age>100||!Number.isFinite(weight)||weight<25||weight>180||!Number.isFinite(cr)||cr<0.2||cr>15)throw Error('満年齢、実測体重、血清Crを確認してください。');
+  const criteria=[age>=80,weight<=60,cr>=1.5],count=criteria.filter(Boolean).length;
+  const message=['80歳以上','体重60 kg以下','血清Cr 1.5 mg/dL以上'].map((t,j)=>t+'（'+(criteria[j]?'該当':'非該当')+'）').join('、');
+  return match(i===1?'15 以上 50 以下':'50 超',count>=2?2.5:5,2,
+   '減量条件に '+count+' / 3 項目該当（2項目以上で減量）。\n'+message+'。'+(i===1?'\n腎障害で出血の危険性が高まるおそれがあります。':''),i===1);
+ }
+ default:throw Error('薬剤と適用条件を再確認してください。');
+ }
+}
+function compareAdditional(r,amount,freq,phase){
+ const category=Object.hasOwn(r.plans,'')?'':phase;
+ if(!Object.hasOwn(r.plans,category))throw Error('照合する投与段階を選択してください。');
+ const found=r.plans[category].some(([mg,code])=>mg===amount&&String(code)===String(freq));
+ const subject=r.k==='st'?'通常錠の1日総錠数・分割回数':(category?stagesLabel[category]+'の':'')+'1回量・投与間隔';
+ if(!found)return {level:'alert',summary:subject+'が対象の目安と異なります。処方、剤形、投与段階と電子添文を確認してください。'};
+ return {level:'info',summary:subject+'は選択した条件の記載と一致します。投与可否や処方全体の適否は判定していません。'};
+}
+
+
 function band(k,v){
  if(!Number.isFinite(v)||v<=0)throw Error('指標を確認してください。');
  switch(k){
@@ -177,10 +333,11 @@ function band(k,v){
  case 'flu':return v<=10?0:v<=30?1:2;
  case 'val':return v<10?0:v<=29?1:v<30?-1:v<=49?2:v<50?-1:3;
  case 'levo':return v<20?0:v<50?1:2;
- default:throw Error('薬剤を選択してください。');
+ default:return extraBand(k,v);
  }
 }
-function reference(k,v){
+function reference(k,v,patient){
+ if(Object.hasOwn(expanded,k))return additionalReference(k,v,patient);
  const i=band(k,v);
  const row=(range,summary,detail,data={})=>({k,i,range,summary,detail,...data});
  if(k==='met'){
@@ -221,8 +378,9 @@ function reference(k,v){
 }
 function checkRx(r,mg,freq,phase){
  if(!r||r.block)throw Error('現在は照合できません。');
- const amount=readNumber(mg,'成分量（mg）',0.01,9999,2);
+ const amount=r.k==='st'?readNumber(mg,'通常錠の1日総錠数（錠）',1,9999,0):readNumber(mg,'成分量（mg）',0.01,9999,2);
  if(!freq)throw Error('回数または投与間隔を選んでください。');
+ if(r.plans)return compareAdditional(r,amount,freq,phase);
  const f=Number(freq);
  function outcome(level,summary){return {level,summary}}
  const mismatch=(msg)=>outcome('alert',msg+' 処方・経過と電子添文を再確認してください。');
@@ -242,7 +400,7 @@ function checkRx(r,mg,freq,phase){
   if(phase==='start'&&amount!==r.start)return mismatch('初期の1回量が異なります。');
   if(phase==='maintenance'&&amount!==r.min&&amount!==r.max&&!(r.i===3&&amount===12.5))return mismatch('有効用量の範囲外、または本画面で照合できる規格・段階と異なります。');
   return same('選択した段階の1回量・回数は記載範囲内です。増量途中や製剤規格は照合対象外です。');
- case 'sita':
+ case 'gra':case 'sita':
   if(amount>r.max||f!==1)return mismatch('1回量が最大量を超えるか、回数が異なります。');
   if(amount!==r.usual)return mismatch('最大量以下ですが通常量とは異なります。増量の経緯などを確認してください。');
   return same('通常量・回数と一致します。');
@@ -257,8 +415,6 @@ function checkRx(r,mg,freq,phase){
  default:throw Error('薬剤を選び直してください。');
  }
 }
-
-
 // START UI
 const $=id=>document.getElementById(id),set=(id,s)=>{$(id).textContent=s};
 const coreFields=['age','sex','cr','weight','height'];
@@ -267,7 +423,7 @@ let calculated=null,active=null,expiry=0,timer=0;
 const selected=()=>$('drug').value;
 const raw=()=>Object.fromEntries(coreFields.map(id=>[id,$(id).value]));
 const fingerprint=()=>JSON.stringify(raw());
-const sourceKey=()=>JSON.stringify([fingerprint(),selected(),$('method').value,$('own').value,$('verified').checked,$('eligible').checked]);
+const sourceKey=()=>JSON.stringify([fingerprint(),selected(),$('method').value,$('own').value,$('potassium').value,$('specific').checked,$('verified').checked,$('eligible').checked]);
 const resetSelect=(id,entries)=>$(id).replaceChildren(new Option('選択してください',''),...entries.map(([v,t])=>new Option(t,String(v))));
 function eraseCompare(){
  set('assessment','');$('assessment').className='';
@@ -285,17 +441,27 @@ function limitation(m){
  if(m.cr<0.4||m.ccr>250||m.egfr>180)return '極端な推算値や低い血清Crでは過大評価のおそれがあります。数値、単位、筋肉量を確認してください。薬剤の照合を保留します。';
  return '';
 }
+function contraindication(k,v){
+ if(['api','riv'].includes(k)&&v<15)return '非弁膜症性心房細動でCCr 15 mL/min未満は禁忌です。';
+ if(['xyz','cet'].includes(k)&&v<10)return 'CCr 10 mL/min未満は禁忌です。';
+ return '';
+}
 function prerequisites(){
  const k=selected(),d=definitions[k],m=calculated?.values;
  const mixed=d?.unit==='CCr';
  $('methodArea').hidden=!mixed;
+ $('cg').hidden=$('cg').disabled=Boolean(d?.separate);
+ $('separate').hidden=!d?.separate;
  $('ownBox').hidden=!mixed||$('method').value!=='own';
  let msg='';
  if(!m)msg='先に腎機能を計算してください。';
  else if(k==='met'&&m.egfr<30)msg='標準化eGFRが30未満です。メトグルコは禁忌です。処方医・薬剤師に確認してください。';
  else if(limitation(m))msg='推算値の欄で照合の条件を確認してください。';
  else if(!d)msg='確認する薬剤を選択してください。';
+ else if(d.separate&&$('method').value!=='own')msg='この薬では別途確認したCCrが必要です。';
  else if(mixed&&!['cg','own'].includes($('method').value))msg='CCrの評価方法を選択してください。未確認の場合は照合できません。';
+ const warning=m&&m.ccr!==null?contraindication(k,m.ccr):'';
+ $('risk').hidden=!warning;set('risk',warning?'推算値が禁忌の範囲です。'+warning+'適用する指標と測定法を再確認してください。':'');
  $('needs').className=msg.includes('禁忌')?'danger':'sub';
  $('needs').hidden=!msg;set('needs',msg);
  $('gate').hidden=Boolean(msg);
@@ -306,14 +472,17 @@ function clearRenal(keep=false){
  $('values').hidden=true;
  for(const id of ['absolute','egfr','ccr','size','summary','caution','status'])set(id,'');
  if(!keep)$('eligible').checked=false;
- $('method').value='';$('own').value='';
+ $('method').value='';$('own').value='';$('potassium').value='';$('specific').checked=false;
  revoke();prerequisites();
 }
 function inform(){
  revoke();$('method').value='';$('own').value='';
  const d=definitions[selected()];
  $('about').hidden=!d;
- set('guide',d?'指標　'+d.unit+'　｜　'+d.use:'薬剤を選ぶと対象疾患、使用する指標と電子添文を確認できます。');
+ $('potassiumBox').hidden=selected()!=='fin';$('potassium').value='';
+ $('specificGate').hidden=!d?.confirm;$('specific').checked=false;
+ set('specificText',d?.confirm||'');
+ set('guide',d?d.label+'　｜　'+d.use+'　｜　'+d.unit:'薬剤を選ぶと対象疾患、使用する指標と電子添文を確認できます。');
  set('note',d?.note||'');
  $('source').removeAttribute('href');
  if(d){
@@ -325,7 +494,7 @@ function inform(){
 function clearAll(reason=''){
  clearTimeout(timer);expiry=0;
  for(const id of [...coreFields,'drug'])$(id).value='';
- clearRenal();inform();set('status',reason);
+ $('search').value='';clearRenal();listDrugs();set('status',reason);
 }
 function touch(){
  if(expiry&&Date.now()>=expiry){clearAll('15分間操作がなかったため、入力と結果を消去しました。');return false}
@@ -361,8 +530,25 @@ function configure(r){
   phase=[['start','初期用量'],['maintenance','有効用量（維持）']];
   hint='漸増途中は対象外。電子添文の初期・有効用量の記載値と照合します。';
  }
- if(k==='mari'){freq=[['weekly','週1回'],['daily','1日1回'],['other','その他']];set('frequencyLabel','服用間隔')}
- if(k==='val'){freq=[[8,'8時間ごと'],[12,'12時間ごと'],[24,'24時間ごと'],['other','その他']];set('frequencyLabel','投与間隔')}
+ $('amount').inputMode=k==='st'?'numeric':'decimal';
+ $('amount').placeholder=k==='st'?'錠/日で入力':'mgで入力';
+ if(k==='st'){
+  set('amountLabel','通常錠の1日総錠数（錠/日）');set('frequencyLabel','1日の分割回数');
+  hint='通常のバクタ配合錠で、1日分の合計錠数を整数で入力。ミニ配合錠・顆粒やmg単位の入力は対象外です。';
+ }
+ if(k==='preg'||k==='mem'){
+  set('phaseLabel','投与段階');
+  phase=Object.keys(r.plans).map(code=>[code,stagesLabel[code]]);
+  hint='1回分の成分量をmgで入力。選んだ投与段階の用量・回数を照合します。増量途中は対象外です。';
+ }
+ if(k==='fin')hint='新規開始時の1回量を入力。20 mg投与時には20 mg錠を使用します。錠剤の規格は別途確認してください。';
+ if(['gas','xyz','cet'].includes(k)){
+  const extra=k==='gas'?['q2d','q3d']:k==='xyz'?['q2d','twiceweek']:['q2d'];
+  freq.splice(-1,0,...extra.map(code=>[code,schedules[code]]));
+  set('frequencyLabel','投与回数・間隔');
+ }
+ if(k==='mari'||k==='tre'){freq=[['weekly','週1回'],['daily','1日1回'],['other','その他']];set('frequencyLabel','服用間隔')}
+ if(k==='val'||k==='hsv'){freq=[[8,'8時間ごと'],[12,'12時間ごと'],[24,'24時間ごと'],['other','その他']];set('frequencyLabel','投与間隔')}
  if(k==='levo'){
   set('phaseLabel','2日目以降の処方内容');
   phase=[['2-500-24','2日目から500 mgを1日1回'],['2-250-24','2日目から250 mgを1日1回'],['3-250-48','2日目は投与せず、3日目から250 mgを2日に1回'],['other','その他']];
@@ -381,19 +567,21 @@ function findReference(){
   const k=selected(),d=definitions[k],m=calculated.values;
   const gfr=d.unit==='標準化eGFR',other=d.unit==='CCr'&&$('method').value==='own';
   const v=gfr?m.egfr:other?readNumber($('own').value,'別途確認したCCr（mL/min）',0.01,300,2):m.ccr;
+  const potassium=k==='fin'?readNumber($('potassium').value,'開始前の血清K（mEq/L）',0.01,15,2):null;
+  if(d.confirm&&!$('specific').checked)throw Error('この薬剤固有の条件を確認してください。');
   if(!$('verified').checked)throw Error('薬剤の適用条件を確認してください。');
-  if(other&&band(k,v)!==band(k,m.ccr))throw Error('別途確認したCCrと推算CCrで区分が異なるため、用量の照合を保留しました。測定法、採血時点、体格などを再評価してください。');
-  const r=reference(k,v);
+  if(other&&band(k,v)!==band(k,m.ccr))throw Error((contraindication(k,v)||contraindication(k,m.ccr))+'別途確認したCCrと推算CCrで区分が異なるため、用量の照合を保留しました。測定法、採血時点、体格などを再評価してください。');
+  const r=reference(k,v,{...m,potassium});
   active={r,key:sourceKey()};
   const unit=gfr?'mL/min/1.73 m²':'mL/min';
   set('medname',d.label+'　'+d.use);
-  set('metric',(gfr?'標準化eGFR':other?'別途確認したCCr':'推算CCr（酵素法・CG式）')+'　'+display(v)+' '+unit);
+  set('metric',(gfr?'標準化eGFR':other?'別途確認したCCr':'推算CCr（酵素法・CG式）')+'　'+display(v)+' '+unit+(k==='fin'?'　／　血清K '+potassium+' mEq/L':''));
   set('range','該当区分　'+r.range+' '+(r.i===-1?'':unit));
   set('headline',r.summary);set('instruction',r.detail);
   const near=d.thresholds.some(n=>Math.abs(n-v)<=1);
   $('edge').hidden=!near;
   if(near)set('edge','境界値またはその近く（差1以内）です。検査値の精度、推移、推算誤差を再確認してください。');
-  $('refcard').className='reference'+(r.block?' blocked':(near||k==='met'&&r.i===1)?' careful':'');
+  $('refcard').className='reference'+(r.block?' blocked':(near||r.warn||k==='met'&&r.i===1)?' careful':'');
   if(!r.block)configure(r);
   $('ref').hidden=false;$('ref').focus();
  }catch(e){$('verified').checked=false;set('rxerror',e.message)}
@@ -410,14 +598,49 @@ function compare(){
   set('assessment',(r.level==='alert'?'要確認　':'照合結果　')+r.summary);
  }catch(e){$('assessment').className='danger';set('assessment',e.message)}
 }
-for(const [id,d] of Object.entries(definitions))$('drug').add(new Option(d.label+'｜'+d.use,id));
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[\s・ー-]/g,'');
+const keywords={
+ preg:'疼痛 神経痛',miro:'疼痛 神経痛',mem:'認知症',gas:'胃薬 H2',xyz:'抗ヒスタミン 花粉症 じんましん',cet:'抗ヒスタミン 花粉症 じんましん',
+ bet:'頻尿',levo:'抗菌薬 抗生剤 LVFX',st:'スルファメトキサゾール トリメトプリム SMX TMP 抗菌薬 抗生剤',
+ fci:'抗ウイルス薬 ヘルペス',flu:'抗ウイルス薬',hsv:'抗ウイルス薬 ヘルペス',val:'抗ウイルス薬 ヘルペス',
+ api:'DOAC NVAF',riv:'DOAC NVAF',dapa:'CKD SGLT2',fin:'CKD MRA',mari:'DPP4',sita:'DPP4',gra:'DPP4',tre:'DPP4',alo:'DPP4'
+};
+function listDrugs(){
+ const term=$('search').value.trim().split(/\s+/).map(norm);
+ const menu=$('drug'),hint=new Option('製品と対象疾患を選択','');
+ menu.replaceChildren(hint);
+ let total=0;
+ for(const [category,keys] of Object.entries(groups)){
+  const group=document.createElement('optgroup');
+  group.label=category;
+  for(const key of keys){
+   const d=definitions[key],name=d.label+'｜'+d.use;
+   const index=norm(name+' '+category+' '+(keywords[key]||'')+' '+d.unit);
+   if(!term.every(t=>index.includes(t)))continue;
+   const title=key==='val'||key==='hsv'?'バルトレックス｜'+d.use+'（バラシクロビル）':name;
+   group.append(new Option(title,key));total++;
+  }
+  if(group.childElementCount)menu.append(group);
+ }
+ menu.value='';menu.disabled=total===0;
+ set('matches',total===0?'該当する薬剤がありません。薬名の一部で検索してください。':total===24?'23製品群・24項目。バルトレックスは適応別に選択してください。':total+'件の候補があります。下から選択してください。');
+ $('clearSearch').disabled=!$('search').value;
+ inform();
+}
+$('clearSearch').addEventListener('click',()=>{
+ if(!touch())return;
+ $('search').value='';listDrugs();$('search').focus();
+});
+
 for(const event of ['input','change']){
  document.addEventListener(event,e=>{
   const id=e.target.id;
   if(!touch())return;
   if(coreFields.includes(id)||id==='eligible')clearRenal(id==='eligible');
+  if(id==='search'&&event==='input')listDrugs();
   if(id==='drug')inform();
-  if(id==='own'||id==='method'||id==='verified'){
+  if(['own','method','verified','potassium','specific'].includes(id)){
+   if(['method','own','potassium'].includes(id))$('specific').checked=false;
    if(id==='method')$('own').value='';
    revoke(id==='verified'?false:true);prerequisites();
   }
@@ -432,5 +655,4 @@ window.addEventListener('pagehide',()=>clearAll());
 window.addEventListener('pageshow',e=>{if(e.persisted)clearAll()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&expiry&&Date.now()>=expiry)clearAll('入力期限が過ぎたため消去しました。')});
 clearAll();
-
 </script></body></html>
