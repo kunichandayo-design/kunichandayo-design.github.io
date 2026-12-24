@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qp1jIVBxdyCBa18gUQ3P6eicIYCEHvQTx9keTcFeOr0='; style-src 'sha256-B/UWZTLM3u0ZYXP6LW7N0Qpxo3+AOSrTldiftVDOxbo='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Itq08F5VPelrLX83TFhjk7CRmGFoXNQru+eSbMsZ3Xg='; style-src 'sha256-B/UWZTLM3u0ZYXP6LW7N0Qpxo3+AOSrTldiftVDOxbo='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <title>久山町スコア｜一次予防の脂質リスク評価</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#1c3337;font:16px/1.72 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;line-break:strict;overflow-wrap:anywhere}
@@ -52,7 +52,7 @@ footer{border-top:1px solid #c5d2ca;padding-top:12px;margin-top:17px}
 <div class="actions"><button type="button" id="demo">架空例で試す</button><button type="button" id="reset">入力を消去</button></div>
 </header>
 <p class="guidance"><strong>旧版をお使いの方へ</strong>　2026年12月17日に計算方法を修正しました。旧版の評価を転記した場合は、学会資料で再確認してください。</p>
-<p class="guidance">冠動脈疾患・アテローム血栓性脳梗塞の10年発症リスクを推計します。個人を特定できる情報は入力しないでください。入力値はこの画面だけで処理し、保存・送信しません。</p>
+<p class="guidance">冠動脈疾患・アテローム血栓性脳梗塞の10年発症リスクを推計します。個人を特定できる情報は入力しないでください。入力値はこの画面だけで処理し、保存・送信しません。15分間操作がないと消去します。</p>
 <p id="sample" class="sample" hidden>架空例を表示中です。別の条件で試すときは「入力を消去」を押してください。</p>
 <noscript>計算にはJavaScriptが必要です。ページ下部に学会の資料へのリンクがあります。</noscript>
 <div class="layout">
@@ -191,7 +191,22 @@ function refresh() {
   if (+v.ldl>=180) byId('warning').textContent='LDL-Cが180 mg/dL以上です。家族性高コレステロール血症の可能性についてもご確認ください。';
   byId('result').hidden=false;
 }
+const idleMessage = '15分間操作がなかったため、入力と結果を消去しました。';
+let expiry = 0, timer = 0;
+function expire() {
+  initialize(false);
+  byId('status').textContent = idleMessage;
+}
+function touch() {
+  if (expiry && Date.now() >= expiry) {expire(); return false;}
+  clearTimeout(timer);
+  expiry = Date.now() + 900000;
+  timer = setTimeout(expire, 900000);
+  return true;
+}
 function initialize(example) {
+  clearTimeout(timer);
+  expiry = 0;
   groups.forEach(group => {group.disabled=example;});
   inputs.forEach(item=>{item.value=example ? demo[item.id] : '';});
   byId('sample').hidden=byId('exampleMark').hidden=!example;
@@ -199,11 +214,12 @@ function initialize(example) {
   refresh();
 }
 inputs.forEach(input=>{
-  input.addEventListener('input',refresh);
-  input.addEventListener('change',refresh);
+  input.addEventListener('input',()=>{if (touch()) refresh();});
+  input.addEventListener('change',()=>{if (touch()) refresh();});
 });
-byId('demo').addEventListener('click',()=>initialize(true));
+byId('demo').addEventListener('click',()=>{initialize(true);touch();});
 byId('reset').addEventListener('click',()=>{initialize(false);byId('age').focus();});
+document.addEventListener('visibilitychange',()=>{if (!document.hidden && expiry && Date.now() >= expiry) expire();});
 window.addEventListener('pagehide',()=>initialize(false));
 window.addEventListener('pageshow',()=>initialize(false));
 initialize(false);
